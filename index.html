@@ -139,6 +139,8 @@ input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(
 #scanVideo{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover}
 .scanframe{position:relative}
 .scanframe::after{content:'';position:absolute;left:12%;right:12%;top:38%;height:24%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.repsrow{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.repsrow input{width:52px;padding:8px 4px;text-align:center}
 .progressbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}
 .progressbar i{display:block;height:100%;background:var(--good);border-radius:9px;transition:width .25s}
 /* trackers */
@@ -233,7 +235,8 @@ nav button.on{color:var(--accent);font-weight:700}
     </div>
     <div class="card stat" style="margin-top:10px">
       <div class="row between"><label for="steps" style="margin:0">Steps</label><span class="sub" id="stepsGoal"></span></div>
-      <input id="steps" inputmode="numeric" type="number" min="0" placeholder="from your phone's Health app" style="margin-top:8px">
+      <input id="steps" inputmode="numeric" type="number" min="0" placeholder="type it, or set up auto-sync in Settings" style="margin-top:8px">
+      <div class="hint" id="stepsSrc"></div>
       <div class="progressbar"><i id="stepsBar" style="width:0"></i></div>
     </div>
     <div class="grid2" style="margin-top:10px">
@@ -386,6 +389,24 @@ nav button.on{color:var(--accent);font-weight:700}
       <div class="row"><button class="primary" id="aiSave" style="flex:1">Save</button><button class="ghost" id="aiTest" style="flex:1">Test key</button></div>
       <div class="hint" id="aiHelp"></div>
     </div>
+    <h2>Steps from the Health app</h2>
+    <div class="card" style="line-height:1.5">
+      <div class="sub">Web apps can't read the Health app directly. Instead, an iPhone Shortcut sends your step count to this app a few times a day. You set it up once, then it runs by itself.</div>
+      <div style="margin-top:10px"><b>Your private sync link</b></div>
+      <div class="row" style="margin-top:6px"><input id="stepUrl" readonly><button class="ghost" id="copyStepUrl">Copy</button></div>
+      <ol style="padding-left:20px;margin:12px 0 0">
+        <li>Open the <b>Shortcuts</b> app, tap <b>+</b>, and name it "Send steps."</li>
+        <li>Add <b>Find Health Samples</b>. Tap <i>Type</i> and choose <b>Steps</b>, then add a filter: <i>Start Date</i> <b>is today</b>.</li>
+        <li>Add <b>Calculate Statistics</b> and set it to <b>Sum</b> of Health Samples.</li>
+        <li>Add <b>Round Number</b> (leave it set to Ones Place).</li>
+        <li>Add <b>Get Contents of URL</b> and paste your sync link from above as the URL. Tap the arrow and set <i>Method</i> to <b>POST</b>, <i>Request Body</i> to <b>JSON</b>, then add a field: key <b>steps</b>, type Number, value = the <b>Rounded Number</b> variable.</li>
+        <li>Tap ▶︎ to run it once. The first time, allow Health access.</li>
+        <li>Make it automatic: go to <b>Automation</b> → <b>+</b> → <b>Time of Day</b>, choose <b>12:00 PM, Daily</b>, set it to <b>Run Immediately</b>, and pick "Send steps." Repeat this for <b>6:00 PM</b> and <b>10:30 PM</b>.</li>
+      </ol>
+      <button class="primary" id="stepCheck" style="width:100%;margin-top:12px">Check for steps now</button>
+      <div class="hint" id="stepSyncInfo"></div>
+      <div class="hint">How it works: your step count goes through a free relay called ntfy.sh, under the random link above. Only the step number is sent. The relay keeps it for 12 hours, and the app picks it up whenever you open it.</div>
+    </div>
     <h2>Backup</h2>
     <div class="card">
       <div class="sub" style="margin-bottom:10px">Your data stays on this phone and isn't uploaded anywhere. Export a backup now and then.</div>
@@ -394,7 +415,7 @@ nav button.on{color:var(--accent);font-weight:700}
         <label class="ghost" style="display:inline-flex;align-items:center">Import backup<input id="importFile" type="file" accept="application/json" style="display:none"></label>
       </div>
     </div>
-    <div class="hint" style="margin-top:14px">App version 9 · calendar, scanning, tips</div>
+    <div class="hint" style="margin-top:14px">App version 10 · reps + Health steps</div>
     <h2>Install on your phone</h2>
     <div class="card sub" style="line-height:1.5">On iPhone, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b>. It opens full-screen and works offline.</div>
   </section>
@@ -642,7 +663,7 @@ function renderToday(){
           <div class="exname">${EX[k].n}</div>
           <div class="exdose">${dose}</div>
           <div class="extip">${EX[k].tip}${pics(k)}</div>
-          ${EX[k].inc && (isGym(cur) || EX[k].max) ? loadRow(k,d) : ''}
+          ${EX[k].inc && (isGym(cur) || EX[k].max) ? loadRow(k,d) : ''}${repsRow(k,dose,d)}
         </div>
         <button class="how" data-act="tip">${IMG[k]?'show me':'how?'}</button>
       </div>`).join('') +
@@ -659,24 +680,42 @@ function renderToday(){
   $('waterLabel').textContent = `${oz} / ${WATER_GOAL} oz${oz>=WATER_GOAL?' ✓':''}`;
   $('waterBar').style.width=Math.min(100,oz/WATER_GOAL*100)+'%'; $('waterBar').style.background='#5b9bd5';
   $('steps').value = d.steps??'';
+  $('stepsSrc').textContent = d.stepsSrc==='health' ? `From the Health app · updated ${fmtT(d.stepsAt||'00:00')}` : '';
   $('sleep').value = d.sleep??''; $('note').value = d.note??'';
   renderFood();
   hints(); renderCoach();
 }
+function parseDose(dose){
+  if(/sec|min|round/i.test(dose)) return null;
+  const m=String(dose).match(/^(\d+)\s*×\s*(\d+)(?:\s*[–-]\s*(\d+))?/); if(!m) return null;
+  return {sets:+m[1],lo:+m[2],top:+(m[3]||m[2])};
+}
+const hasReps=L=>L && Array.isArray(L.reps) && L.reps.some(r=>r!==''&&r!=null);
+function hitTop(L){ return hasReps(L) && L.sets && L.top && L.reps.slice(0,L.sets).filter(r=>r!==''&&r!=null).length>=L.sets && L.reps.slice(0,L.sets).every(r=>+r>=L.top); }
+function repsRow(k,dose,d){
+  const pd=parseDose(dose); if(!pd) return '';
+  const L=d.lift[k]||{}, reps=L.reps||[], prev=liftHist(k,cur).find(h=>hasReps(h));
+  const boxes=Array.from({length:pd.sets},(_,i)=>`<input class="rep" data-k="${k}" data-i="${i}" data-sets="${pd.sets}" data-top="${pd.top}" type="number" inputmode="numeric" min="0" placeholder="${pd.top}" value="${reps[i]??''}" aria-label="Set ${i+1} reps">`).join('');
+  return `<div class="repsrow"><span class="sub">Reps</span>${boxes}</div>${prev?`<div class="sug">Last time: ${prev.reps.filter(r=>r!==''&&r!=null).join(', ')}${prev.wt!==''&&prev.wt!=null&&+prev.wt>0?` @ ${prev.wt} lb`:''}</div>`:''}`;
+}
 function liftHist(k,before){
-  return Object.keys(S.days).filter(dt=>dt<before && S.days[dt].lift && S.days[dt].lift[k] && S.days[dt].lift[k].wt!=='' && S.days[dt].lift[k].wt!=null)
+  return Object.keys(S.days).filter(dt=>dt<before && S.days[dt].lift && S.days[dt].lift[k] && ((S.days[dt].lift[k].wt!=='' && S.days[dt].lift[k].wt!=null) || hasReps(S.days[dt].lift[k])))
     .sort().reverse().map(dt=>({date:dt,...S.days[dt].lift[k]}));
 }
 function suggestion(k){
   const h=liftHist(k,cur), inc=EX[k].inc, mx=isGym(cur)?null:EX[k].max;
   if(!h.length) return EX[k].start!=null && !isGym(cur) ? {t: EX[k].start?`Start with ${EX[k].start} lb. The last 2 reps should feel hard.`:'Start with bodyweight (type 0). Add 5s once it feels easy.',up:false,next:EX[k].start||''} : {t:'First time: pick a weight where the last 2 reps feel hard.',up:false};
   const a=h[0], b=h[1];
+  if(hitTop(a) && a.wt!=='' && a.wt!=null){
+    if(mx!=null && +a.wt+inc>mx) return {t:`You hit ${a.top}+ reps on every set with ${a.wt} lb, your heaviest dumbbell. Add a set or lower over 3 sec ↑`,up:true};
+    return {t:`You hit ${a.top}+ reps on every set last time. Go up to ${+a.wt+inc} lb today ↑`,up:true,next:+a.wt+inc};
+  }
   if(a.easy && b && b.easy && +b.wt===+a.wt){
     if(mx!=null && +a.wt+inc>mx) return {t:`${a.wt} lb is your heaviest dumbbell and it felt easy twice. Add 2 reps per set, or lower over 3 sec ↑`,up:true};
     return {t:`${a.wt} lb felt easy twice. Go up to ${+a.wt+inc} lb today ↑`,up:true,next:+a.wt+inc};
   }
   if(a.easy) return {t:`Last time: ${a.wt} lb (easy). One more easy session at this weight, then go up.`,up:false};
-  return {t:`Last time: ${a.wt} lb. Match it, or get 1 more rep.`,up:false};
+  return {t: a.wt!==''&&a.wt!=null ? `Last time: ${a.wt} lb. Match it, or get 1 more rep.` : 'Type the weight you used.',up:false};
 }
 function loadRow(k,d){
   const L=d.lift[k]||{}, sg=suggestion(k);
@@ -786,6 +825,14 @@ $('workout').addEventListener('click',e=>{
   } else row.classList.toggle('open');
 });
 $('workout').addEventListener('input',e=>{
+  if(e.target.classList.contains('rep')){
+    const d=day(cur), el=e.target, k=el.dataset.k, L=d.lift[k]=d.lift[k]||{wt:''};
+    L.reps=L.reps||[]; L.reps[+el.dataset.i]=el.value===''?'':+el.value; L.sets=+el.dataset.sets; L.top=+el.dataset.top;
+    const filled=L.reps.slice(0,L.sets).filter(r=>r!==''&&r!=null).length;
+    if(filled===L.sets && !d.done[k]){ d.done[k]=true; save(); el.closest('.ex').classList.add('done'); const c=completion(cur); if(c){ const sb=document.querySelector('#workout > .row .sub'); if(sb) sb.textContent=`${c.n}/${c.total} done`; const pb=document.querySelector('#workout .progressbar i'); if(pb) pb.style.width=(c.n/c.total*100)+'%'; } toast('All sets logged ✓'); }
+    else save();
+    return;
+  }
   if(!e.target.classList.contains('wt')) return;
   const d=day(cur), k=e.target.dataset.k; d.lift[k]=d.lift[k]||{}; d.lift[k].wt=e.target.value===''?'':+e.target.value; save();
 });
@@ -798,7 +845,7 @@ $('water').addEventListener('click',e=>{
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{
   const f=b.dataset.step, d=day(cur); const v=Math.max(0,(+d[f]||0)+(+b.dataset.d)); d[f]=v; save(); $(f).value=v; hints();
 }));
-['sleep','note','steps'].forEach(f=>$(f).addEventListener('input',e=>{ day(cur)[f]=e.target.value; save(); hints(); }));
+['sleep','note','steps'].forEach(f=>$(f).addEventListener('input',e=>{ const d=day(cur); d[f]=e.target.value; if(f==='steps'){ d.stepsSrc='manual'; $('stepsSrc').textContent=''; } save(); hints(); }));
 $('steps').addEventListener('change',renderCoach);
 setInterval(()=>{ if(document.querySelector('#v-today.on') && !document.hidden) renderCoach(); }, 5*60*1000);
 $('prevDay').onclick=()=>{cur=addDays(cur,-1);renderToday();};
@@ -1276,9 +1323,9 @@ function tipsFor(date){
     if(c.n===0) tips.push({p:1,ic:'🏋️',h:'Workout skipped.',t: woT.rest ? `Tomorrow is a rest day, so make up today's "${wo.title.replace(/^.*· /,'')}" then instead.` : `Tomorrow is "${woT.title.replace(/^.*· /,'')}". Pick an exact time for it (e.g. right after class) and put it in your calendar so it's not a "when I feel like it" thing.`});
     else tips.push({p:2,ic:'🏋️',h:`Workout ${c.n}/${c.total} done.`,t:'Next time, do the exercises in order without long breaks. The most important ones are first, so if you run out of time it\'s the stretch that gets cut.'});
   } else if(c && !c.rest){
-    const easy=Object.entries((D&&D.lift)||{}).filter(([k,v])=>v.easy).map(([k])=>EX[k]?EX[k].n:k);
+    const easy=Object.entries((D&&D.lift)||{}).filter(([k,v])=>v.easy||hitTop(v)).map(([k])=>EX[k]?EX[k].n:k);
     const lifts=Object.values((D&&D.lift)||{}).filter(v=>v.wt!==''&&v.wt!=null).length;
-    if(easy.length) tips.push({p:6,ic:'📈',h:`Felt easy: ${easy.slice(0,3).join(', ')}.`,t:'Two easy sessions in a row means go heavier. The app will tell you when you get to that exercise.'});
+    if(easy.length) tips.push({p:6,ic:'📈',h:`Ready to progress: ${easy.slice(0,3).join(', ')}.`,t:'You hit the top of the rep range or it felt easy. Next time, the app will tell you how much heavier to go, or to add reps if you\'re already at 15 lb.'});
     else if(!lifts && wo.items.some(([k])=>EX[k]&&EX[k].inc)) tips.push({p:7,ic:'📝',h:'No weights logged.',t:'Type the weight you used under each exercise. That\'s how the app knows when to make it harder.'});
   }
   // calories
@@ -1327,7 +1374,7 @@ function weekSummary(end){
   const rows=[];
   for(let i=6;i>=0;i--){ const dt=addDays(end,-i); if(dt<S.settings.start) continue; const D=S.days[dt]||{}, c=completion(dt), T=totals(D);
     rows.push({date:dt,workout:workoutFor(dt).title,done:c?`${c.n}/${c.total}`:'-',kcal:Math.round(T.k),protein:Math.round(T.p),carbs:Math.round(T.c),fat:Math.round(T.f),water_oz:waterOz(D),steps:D.steps||null,sleep_h:D.sleep||null,
-      cravings:(D.snacks||[]).map(u=>u.outcome||'?').join(',')||null,foods:(D.food||[]).map(e=>`${entT(e)} ${e.name} ${Math.round(e.k)}cal`).slice(0,15),lifts:Object.entries(D.lift||{}).map(([k,v])=>`${EX[k]?EX[k].n:k} ${v.wt}lb${v.easy?' easy':''}`)}); }
+      cravings:(D.snacks||[]).map(u=>u.outcome||'?').join(',')||null,foods:(D.food||[]).map(e=>`${entT(e)} ${e.name} ${Math.round(e.k)}cal`).slice(0,15),lifts:Object.entries(D.lift||{}).map(([k,v])=>`${EX[k]?EX[k].n:k} ${v.wt!==''&&v.wt!=null?v.wt+'lb':'bodyweight'}${hasReps(v)?' reps '+v.reps.join('/')+' (target '+v.top+')':''}${v.easy?' easy':''}`)}); }
   return rows;
 }
 async function runAICoach(){
@@ -1342,6 +1389,41 @@ Return ONLY JSON: {"tips":[{"title":"short","detail":"1-2 sentences"}]}`;
     out.innerHTML=`<h2 style="margin-top:14px">AI coach</h2>`+tips.map(x=>`<div class="tip"><span class="ic">✨</span><div><b>${esc(x.title)}</b> ${esc(x.detail)}</div></div>`).join('')+'<div class="hint">AI suggestions can be wrong. If something sounds off, ignore it.</div>';
   }catch(e){ out.innerHTML=`<div class="banner"><b>AI coach unavailable.</b> ${esc(e.message==='NOKEY'?'Add a key in Settings.':e.message)}</div>`; }
 }
+
+
+// ---------- steps auto-sync (iOS Shortcut -> ntfy.sh -> app) ----------
+function stepTopic(){ if(!S.settings.stepTopic){ const a=new Uint8Array(12); crypto.getRandomValues(a); S.settings.stepTopic='m15-'+[...a].map(x=>x.toString(16).padStart(2,'0')).join(''); save(); } return S.settings.stepTopic; }
+const stepURL=()=>`https://ntfy.sh/${stepTopic()}`;
+async function syncSteps(manual){
+  try{
+    const r=await fetch(`${stepURL()}/json?poll=1&since=24h`,{cache:'no-store'}); if(!r.ok) throw new Error('relay '+r.status);
+    const msgs=(await r.text()).trim().split('\n').filter(Boolean).map(l=>{ try{ return JSON.parse(l);}catch(e){ return null; } }).filter(m=>m&&m.event==='message').sort((a,b)=>a.time-b.time);
+    let changed=false, latest=null;
+    for(const m of msgs){
+      let v=null; try{ v=+JSON.parse(m.message).steps; }catch(e){ v=parseInt(String(m.message).replace(/[^\d]/g,'')); }
+      if(!(v>=0)) continue;
+      const when=new Date(m.time*1000), ds=iso(when), hm=pad(when.getHours())+':'+pad(when.getMinutes());
+      latest={ds,v:Math.round(v),hm};
+      const d=day(ds);
+      if(d.stepsSrc==='health' && (d.stepsAt||'')>hm) continue;
+      if(d.stepsSrc==='health' && +d.steps===Math.round(v) && d.stepsAt===hm) continue;
+      d.steps=Math.round(v); d.stepsSrc='health'; d.stepsAt=hm; changed=true;
+    }
+    S.settings.stepLastSync=new Date().toISOString(); save();
+    if(changed && document.querySelector('#v-today.on')) renderToday();
+    if(manual) toast(latest?`Got ${latest.v.toLocaleString()} steps (${latest.ds===todayISO()?'today':fmt(latest.ds)}, ${fmtT(latest.hm)})`:'No steps received yet. Run the Shortcut once, then check again.');
+    renderStepSettings();
+  }catch(e){ if(manual) toast('Couldn\'t reach the step relay. Check your connection.'); }
+}
+function renderStepSettings(){
+  if(!$('stepUrl')) return; $('stepUrl').value=stepURL();
+  const ls=S.settings.stepLastSync; $('stepSyncInfo').textContent= ls?`Last checked ${new Date(ls).toLocaleString()}.`:'';
+}
+$('copyStepUrl').onclick=async()=>{ try{ await navigator.clipboard.writeText(stepURL()); toast('Link copied'); }catch(e){ $('stepUrl').select(); toast('Select the link and copy it'); } };
+$('stepCheck').onclick=()=>syncSteps(true);
+syncSteps(false);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syncSteps(false); });
+setInterval(()=>{ if(!document.hidden) syncSteps(false); }, 10*60*1000);
 
 // ---------- progress ----------
 function latestWeight(){ const w=[...S.weights].sort((a,b)=>a.date<b.date?-1:1); return w.length?w[w.length-1].w:null; }
@@ -1450,7 +1532,7 @@ $('importFile').onchange=async e=>{
 function show(tab){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));
-  if(tab==='today') renderToday(); if(tab==='progress') renderProgress(); if(tab==='settings'){ renderSettings(); renderAISettings(); }
+  if(tab==='today') renderToday(); if(tab==='progress') renderProgress(); if(tab==='settings'){ renderSettings(); renderAISettings(); renderStepSettings(); }
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
