@@ -363,6 +363,7 @@ nav button.on{color:var(--accent);font-weight:700}
         <label class="ghost" style="display:inline-flex;align-items:center">Import backup<input id="importFile" type="file" accept="application/json" style="display:none"></label>
       </div>
     </div>
+    <div class="hint" style="margin-top:14px">App version 8 · Owala + Stanley water</div>
     <h2>Install on your phone</h2>
     <div class="card sub" style="line-height:1.5">On iPhone, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b>. It opens full-screen and works offline.</div>
   </section>
@@ -1187,7 +1188,10 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && docume
 $('prevDay').addEventListener('click',()=>window._navd=true); $('nextDay').addEventListener('click',()=>window._navd=true);
 window.addEventListener('resize',()=>{ if(document.querySelector('#v-progress.on')) drawChart(); });
 renderToday();
-if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{ r.update(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) r.update(); }); });
+  let reloaded=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!reloaded){ reloaded=true; location.reload(); } });
+}
 </script>
 </body>
 </html>
