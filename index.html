@@ -68,6 +68,13 @@ input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(
 .review b{display:block;font-size:20px}
 .review span{font-size:12px;color:var(--muted)}
 .warn{color:var(--accent);font-weight:700}
+.coach{margin-top:14px;border-radius:var(--r);padding:14px;background:var(--ink);color:var(--bg)}
+.coach .q{font-size:17px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.coach .by{font-size:12px;opacity:.65;margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
+.nag{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px 14px;border-radius:var(--r);border:1.5px solid var(--accent);background:var(--card);font-size:15px;line-height:1.4}
+.nag.win{border-color:var(--good)}
+.nag .ic{flex:none;font-size:18px;line-height:1.2}
+.nag b{color:var(--accent)} .nag.win b{color:var(--good)}
 .progressbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}
 .progressbar i{display:block;height:100%;background:var(--good);border-radius:9px;transition:width .25s}
 /* trackers */
@@ -129,6 +136,7 @@ nav button.on{color:var(--accent);font-weight:700}
     </div>
     <h1 id="dayTitle"></h1>
     <div class="sub" id="daySub"></div>
+    <div id="coach"></div>
     <div id="banners"></div>
 
     <h2 id="workoutHead">Workout</h2>
@@ -485,7 +493,7 @@ function renderToday(){
   $('waterLabel').textContent = `${d.water} / ${goal} glasses`;
   $('steps').value = d.steps??'';
   $('protein').value = d.protein; $('cal').value = d.cal; $('sleep').value = d.sleep; $('note').value = d.note;
-  hints();
+  hints(); renderCoach();
 }
 function liftHist(k,before){
   return Object.keys(S.days).filter(dt=>dt<before && S.days[dt].lift && S.days[dt].lift[k] && S.days[dt].lift[k].wt!=='' && S.days[dt].lift[k].wt!=null)
@@ -504,6 +512,80 @@ function loadRow(k,d){
   return `<div class="load"><input class="wt" data-k="${k}" type="number" inputmode="decimal" step="2.5" placeholder="${sg.next||'lb'}" value="${L.wt??''}"><span class="sub">lb</span>
     <button class="chip ${L.easy?'on':''}" data-act="easy">Felt easy</button>
     <span class="sug ${sg.up?'up':''}">${sg.t}</span></div>`;
+}
+// ---------- coach: nags + motivation ----------
+const QUOTES = [
+  "You don't have to feel like it. You just have to start. Motivation usually shows up about 5 minutes in.",
+  "March-15 you is built by what you do on boring Tuesdays.",
+  "Discipline is choosing what you want most over what you want right now.",
+  "A 10-minute workout beats the perfect workout you skipped.",
+  "Every set you finish is proof that you keep promises to yourself.",
+  "You're not starting over. You're starting with more experience than last time.",
+  "Strong is the goal. Getting smaller is the side effect.",
+  "Nobody ever regretted a workout. Plenty of people regret skipping one.",
+  "Small wins every day add up to a body you barely recognize in 90 days.",
+  "Your face, your waist, your stamina. All of it changes with one habit at a time.",
+  "Fall off, get back on. That's the whole secret.",
+  "You've already done the hardest part, which is deciding. Now just show up.",
+  "Progress you can't see yet is still progress.",
+  "Be the girl who does it tired.",
+  "Think how good it'll feel to say you did it.",
+  "Consistency beats intensity. Showing up beats being perfect.",
+  "Eat the protein. Drink the water. Do the workout. Then repeat.",
+  "One more glass of water. One more set. One more day.",
+  "The scale is just data. The habit is what matters.",
+  "Six weeks from now you'll wish you'd started today. Good thing you did.",
+  "Bad days still count if you show up for them.",
+  "Make yourself proud before you make yourself comfortable.",
+  "Your future self is watching. Give her something to thank you for.",
+  "Rest is part of the plan. Quitting isn't.",
+];
+function streak(){
+  // consecutive completed planned (non-rest) sessions going back from today (today only counts if done)
+  let n=0, dt=todayISO(), guard=0;
+  while(dt>=S.settings.start && guard++<120){
+    const c=completion(dt);
+    if(c && !c.rest){ if(c.n===c.total) n++; else if(dt!==todayISO()) break; }
+    dt=addDays(dt,-1);
+  }
+  return n;
+}
+function coachNotes(){
+  const t=todayISO(), out=[];
+  if(cur!==t || t<S.settings.start || t>S.settings.goalDate) return out;
+  const hr=new Date().getHours(), d=day(t), wo=workoutFor(t), c=completion(t);
+  // missed sessions in the last 3 days
+  const missed=[];
+  for(let i=1;i<=3;i++){ const dt=addDays(t,-i); if(dt<S.settings.start) break; const cc=completion(dt); if(cc && !cc.rest && cc.n<cc.total) missed.push(dt); }
+  const lastLog = Object.keys(S.days).filter(k=>k<t && (Object.values(S.days[k].done||{}).some(Boolean)||S.days[k].water>0||S.days[k].protein)).sort().pop();
+  const gap = lastLog? diffDays(lastLog,t) : null;
+  const doneToday = c && !c.rest && c.n===c.total;
+  if(doneToday){}
+  else if(gap!==null && gap>=3) out.push({ic:'👋',h:`It's been ${gap} days.`,t:"No guilt, just come back. Do today's workout, even half of it, and you're back on track."});
+  else if(missed.length>=2) out.push({ic:'⚠️',h:`${missed.length} missed sessions in the last 3 days.`,t:"This is the moment where most people quit. Don't be most people. Today's workout is non-negotiable."});
+  else if(missed.length===1){ const m=workoutFor(missed[0]); out.push({ic:'⏰',h:`You skipped ${DOW[parse(missed[0]).getDay()]}'s ${m.title.replace(/^.*· /,'')}.`,t:"Make it up today, or add its first 3 exercises to today's session. Don't let one miss turn into two."}); }
+  if(c && !c.rest && c.n<c.total){
+    if(hr>=20) out.push({ic:'🌙',h:'Today\'s workout still isn\'t done.',t:`It's ${hr-12}pm. Do just the first ${Math.min(3,c.total)} exercises right now. 10 minutes still counts.`});
+    else if(hr>=17 && c.n===0) out.push({ic:'💪',h:'Evening check.',t:`${wo.title} is still waiting. Put your shoes on and you're halfway there.`});
+  }
+  if(hr>=14 && (d.water||0)<3) out.push({ic:'💧',h:`It's ${hr>12?hr-12:hr}pm and you've had ${d.water||0} glass${d.water===1?'':'es'} of water.`,t:'Go fill one up now. Water is the fastest way to cut face puffiness.'});
+  if(hr>=19 && !(+d.protein)) out.push({ic:'🍗',h:'No protein logged today.',t:`Your target is ${S.settings.prot} g. Log what you've eaten, then fill the gap with Greek yogurt, eggs or a shake.`});
+  if(parse(t).getDay()==S.settings.weighDay && !S.weights.find(w=>w.date===t) && hr>=11) out.push({ic:'⚖️',h:'You haven\'t logged a weigh-in yet.',t:'Weigh in tomorrow morning instead. Skipping the scale doesn\'t change the number.'});
+  // wins
+  const st=streak();
+  if(c && c.n===c.total && !c.rest) out.push({win:1,ic:'🔥',h:'Today\'s workout is done.',t: st>1?`That's ${st} sessions in a row. Keep it going.`:'Proud of you. Now drink your water and get your protein in.'});
+  else if(st>=3) out.push({win:1,ic:'🔥',h:`${st}-session streak.`,t:"Don't break it today."});
+  const ws=[...S.weights].sort((a,b)=>a.date<b.date?-1:1);
+  if(ws.length>=2){ const lost=+(S.settings.startW-ws[ws.length-1].w).toFixed(1); if(lost>=2) out.push({win:1,ic:'📉',h:`Down ${lost} lb.`,t:'It\'s working. Keep doing exactly what you\'re doing.'}); }
+  return out.slice(0,3);
+}
+function renderCoach(){
+  const t=todayISO();
+  const idx = (diffDays('2026-01-01',cur)%QUOTES.length+QUOTES.length)%QUOTES.length;
+  const left = Math.max(0,diffDays(cur,S.settings.goalDate));
+  const notes = coachNotes();
+  $('coach').innerHTML = `<div class="coach"><div class="q">${QUOTES[idx]}</div><div class="by">${left} days to March 15</div></div>` +
+    notes.map(n=>`<div class="nag ${n.win?'win':''}"><span class="ic">${n.ic}</span><div><b>${n.h}</b> ${n.t}</div></div>`).join('');
 }
 function hints(){
   const d = day(cur);
@@ -538,6 +620,8 @@ document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',(
   const f=b.dataset.step, d=day(cur); const v=Math.max(0,(+d[f]||0)+(+b.dataset.d)); d[f]=v; save(); $(f).value=v; hints();
 }));
 ['protein','cal','sleep','note','steps'].forEach(f=>$(f).addEventListener('input',e=>{ day(cur)[f]=e.target.value; save(); hints(); }));
+['protein','steps'].forEach(f=>$(f).addEventListener('change',renderCoach));
+setInterval(()=>{ if(document.querySelector('#v-today.on') && !document.hidden) renderCoach(); }, 5*60*1000);
 $('prevDay').onclick=()=>{cur=addDays(cur,-1);renderToday();};
 $('nextDay').onclick=()=>{cur=addDays(cur,1);renderToday();};
 
