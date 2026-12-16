@@ -75,6 +75,12 @@ input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(
 .nag.win{border-color:var(--good)}
 .nag .ic{flex:none;font-size:18px;line-height:1.2}
 .nag b{color:var(--accent)} .nag.win b{color:var(--good)}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pics.one,.pics.big{grid-template-columns:1fr}
+.pics figure{cursor:zoom-in}.pics.big figure{cursor:zoom-out}
+.pics figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pics img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:#fff}
+.pics figcaption{font-size:12px;font-weight:700;color:#6c756f;padding:5px 8px;background:#fff}
 .progressbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}
 .progressbar i{display:block;height:100%;background:var(--good);border-radius:9px;transition:width .25s}
 /* trackers */
@@ -223,7 +229,7 @@ nav button.on{color:var(--accent);font-weight:700}
         <li>If your weight stays flat for 2+ weeks, cut about 100–150 calories a day. Don't add punishing workouts.</li>
       </ul></div></details>
     <details><summary>Phase 1 · Home (now → back on campus)</summary><div class="dbody">
-      Mon A · Tue walk · Wed B · Thu rest/easy walk · Fri A · Sat longer walk · Sun rest + roller.
+      Mon A · Tue walk · Wed B · Thu rest/easy walk · Fri A · Sat longer walk · Sun rest + stretch.
       <ul>
         <li>Weeks 1–2: 2 sets of each exercise. Week 3 on: 3 sets.</li>
         <li>Plank starts at 20 sec and goes up 5 sec each week, up to 40 sec.</li>
@@ -264,6 +270,7 @@ nav button.on{color:var(--accent);font-weight:700}
         <li>Sleep 7–8 hours. Short sleep shows up as puffiness.</li>
         <li>Facial exercises and gadgets don't burn fat. Losing overall fat is what changes your face shape.</li>
       </ul></div></details>
+    <p class="hint" style="margin-top:18px">Exercise photos are from <a href="https://github.com/yuhonas/free-exercise-db" style="color:inherit">free-exercise-db</a> (public domain). The bird-dog illustration is by Pk0001 on Wikimedia Commons (<a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:inherit">CC BY-SA 4.0</a>).</p>
   </section>
 
   <!-- SETTINGS -->
@@ -346,7 +353,7 @@ const EX = {
   birddog:{n:'Bird-dog',tip:'On hands and knees, reach opposite arm + leg out long, pause 2 sec, switch. Keep hips level — slow is the point.'},
   tri:{n:'Overhead tricep extension (5 lb)',tip:'Hold one weight with both hands overhead, bend elbows to lower it behind your head, straighten back up.'},
   bike:{n:'Bicycle crunches',tip:'On your back, opposite elbow toward opposite knee, other leg extends. Slow and controlled beats fast.'},
-  roll:{n:'Foam roller cooldown',tip:'Slowly roll calves, thighs, glutes and upper back, ~30–60 sec each. Pause on tight spots. Should feel like a "good hurt," not sharp pain.'},
+  roll:{n:'Mat stretch cooldown',tip:'On your yoga mat, hold each stretch for 30–45 sec and breathe slowly: child\'s pose, cat-cow (round then arch your back, 8 times), seated hamstring stretch (each leg), knee-to-chest (each leg), kneeling hip-flexor stretch (each side). It should feel like a gentle pull, never sharp pain.'},
   walk:{n:'Brisk walk',tip:'Pace where you can talk but not sing. Outside, around the house, or a walking video on YouTube all count.'},
   // gym
   gsquat:{inc:5,n:'Goblet squat',tip:'Hold one dumbbell at your chest, squat between your knees, chest tall. Start ~10–15 lb.'},
@@ -373,6 +380,27 @@ const EX = {
   deadbug:{n:'Dead bug',tip:'On your back, arms up, knees at 90°. Lower opposite arm + leg slowly while pressing your low back into the floor.'},
 };
 
+const PAIR=(src,a='Start',b='End')=>[[`img/${src}-0.jpg`,a],[`img/${src}-1.jpg`,b]];
+const IMG = {
+  squat:PAIR('Bodyweight_Squat'), incpush:PAIR('Incline_Push-Up'), row:PAIR('One-Arm_Dumbbell_Row'), bridge:PAIR('Butt_Lift_Bridge','Start','Top'),
+  ohp:PAIR('Standing_Dumbbell_Press'), plank:[['img/Plank-0.jpg','Hold this position']], lunge:PAIR('Dumbbell_Rear_Lunge','Start','Step back + lower'),
+  curl:PAIR('Dumbbell_Bicep_Curl'), wallsit:[['img/wallsit.svg','Hold this position']], birddog:[['img/birddog.png','Reach opposite arm + leg, then switch']],
+  tri:PAIR('Standing_Dumbbell_Triceps_Extension','Lowered','Extended'), bike:PAIR('Air_Bike','Left elbow → right knee','Switch sides'),
+  roll:[['img/Childs_Pose-0.jpg',"Child's pose"],['img/Cat_Stretch-0.jpg','Cat-cow'],['img/Seated_Floor_Hamstring_Stretch-0.jpg','Seated hamstring'],['img/One_Knee_To_Chest-0.jpg','Knee to chest'],['img/Kneeling_Hip_Flexor-0.jpg','Kneeling hip flexor']],
+  homefin:PAIR('Bodyweight_Squat','Fast squats: down','Up quickly'),
+  gsquat:PAIR('Goblet_Squat'), lpress:PAIR('Leg_Press'), wlunge:PAIR('Bodyweight_Walking_Lunge'), hipthrust:PAIR('Barbell_Hip_Thrust','Start','Top: squeeze glutes'),
+  lcurl:PAIR('Seated_Leg_Curl'), lat:PAIR('Wide-Grip_Lat_Pulldown'), crow:PAIR('Seated_Cable_Rows'), dbpress:PAIR('Dumbbell_Bench_Press'),
+  dbohp:PAIR('Seated_Dumbbell_Press'), dbcurl:PAIR('Dumbbell_Bicep_Curl'), push:PAIR('Triceps_Pushdown_-_Rope_Attachment'),
+  rdl:PAIR('Stiff-Legged_Dumbbell_Deadlift','Stand tall','Hips back, flat back'), pushup:PAIR('Incline_Push-Up'), carry:[['img/Farmers_Walk-0.jpg','Stand tall, walk slowly']],
+  incline:[['img/Walking_Treadmill-0.jpg','No holding the rails']], deadbug:PAIR('Dead_Bug'), intervals:[['img/Jogging_Treadmill-0.jpg','Hard minute: fast walk or jog']],
+  finL:[...PAIR('One-Arm_Kettlebell_Swings','Swing: hinge','Snap hips forward'),...PAIR('Dumbbell_Step_Ups','Step-up: start','Stand on the bench')],
+  finU:[...PAIR('Pushups','Push-up: top','Bottom'),...PAIR('Mountain_Climbers','Mountain climber','Switch legs fast')],
+  finF:[['img/Bicycling_Stationary-0.jpg','Bike sprints']],
+};
+function pics(k){
+  const a=IMG[k]; if(!a) return '';
+  return (a.length>1?'<div class="hint" style="margin-top:8px">Tap a photo to make it bigger.</div>':'')+`<div class="pics ${a.length===1?'one':''}">${a.map(([src,cap])=>`<figure><img loading="lazy" src="${src}" alt="${cap}"><figcaption>${cap}</figcaption></figure>`).join('')}</div>`;
+}
 function phase1Week(date){ return Math.floor(Math.max(0,diffDays(S.settings.start,date))/7)+1; }
 function phase2Week(date){ return Math.floor(Math.max(0,diffDays(S.settings.campus,date))/7)+1; }
 function phase3Week(date){ return Math.floor(Math.max(0,diffDays(S.settings.push,date))/7)+1; }
@@ -399,7 +427,7 @@ function workoutFor(date){
       4:{title:'Rest day',items:[['walk','optional 10–15 min easy']],rest:true,sub:'Recovery counts. An easy walk is a bonus.'},
       5:{title:'Home Workout A',items:A,sub:'~20 min · rest 45–60 sec between sets'},
       6:{title:'Longer walk',items:[['walk',`${walkLong} min`]],sub:'Put on a podcast and go.'},
-      0:{title:'Rest + roll',items:[['roll','10 min']],rest:true,sub:'Foam roll and stretch. Get ready for the week.'},
+      0:{title:'Rest + stretch',items:[['roll','10 min']],rest:true,sub:'Stretch on your mat and get ready for the week.'},
     };
     return map[dow];
   } else if(phaseOf(date)===3){
@@ -412,7 +440,7 @@ function workoutFor(date){
       4:{title:'Active recovery',items:[['incline','30 min · easy pace']],sub:'Not a rest day in this phase. Easy pace, but you still go.'},
       5:{title:'Push · Full body',items:[['gsquat','3 × 10'],['rdl','3 × 10'],['lat','3 × 10'],['pushup','3 × 10'],['carry','4 × 30 sec'],['finF',`${fin+1} rounds`]],sub:'~45 min'},
       6:{title:'Long cardio',items:[['cardio','40 min']],sub:'Steady pace. Put on a show and go.'},
-      0:{title:'Rest + roll',items:[['roll','10 min']],rest:true,sub:'Full rest. Recovery is when your body actually changes.'},
+      0:{title:'Rest + stretch',items:[['roll','10 min']],rest:true,sub:'Full rest. Recovery is when your body actually changes.'},
     };
     return map[dow];
   } else {
@@ -426,7 +454,7 @@ function workoutFor(date){
       4:{title:'Rest day',items:[['walk','optional 20 min']],rest:true,sub:'Walk to class counts.'},
       5:{title:'Gym · Full body',items:[['gsquat','3 × 10'],['rdl','3 × 10'],['lat','3 × 10'],['pushup','3 × 8'],['plank','3 × 30 sec'],['carry','3 × 30 sec']],sub:'~40 min'},
       6:{title:'Gym · Cardio',items:[['cardio','30 min']],sub:'Pick whatever machine you like.'},
-      0:{title:'Rest + roll',items:[['roll','10 min']],rest:true,sub:'Stretch, prep meals, sleep early.'},
+      0:{title:'Rest + stretch',items:[['roll','10 min']],rest:true,sub:'Stretch, prep meals, sleep early.'},
     };
     return map[dow];
   }
@@ -478,10 +506,10 @@ function renderToday(){
         <div class="exbody" data-act="tip">
           <div class="exname">${EX[k].n}</div>
           <div class="exdose">${dose}</div>
-          <div class="extip">${EX[k].tip}</div>
+          <div class="extip">${EX[k].tip}${pics(k)}</div>
           ${EX[k].inc && isGym(cur) ? loadRow(k,d) : ''}
         </div>
-        <button class="how" data-act="tip">how?</button>
+        <button class="how" data-act="tip">${IMG[k]?'show me':'how?'}</button>
       </div>`).join('') +
       `<div class="row between" style="margin-top:6px"><span class="sub">${c.n}/${c.total} done</span>${c.n===c.total?'<span class="pill good">Complete ✓</span>':''}</div>
        <div class="progressbar"><i style="width:${c.n/c.total*100}%"></i></div>`;
@@ -599,6 +627,7 @@ function hints(){
 
 $('workout').addEventListener('click',e=>{
   if(e.target.closest('input')) return;
+  const pc=e.target.closest('.pics'); if(pc){ pc.classList.toggle('big'); return; }
   const el = e.target.closest('[data-act]'); if(!el) return;
   const row = el.closest('.ex'), k=row.dataset.k;
   if(el.dataset.act==='easy'){ const d=day(cur); d.lift[k]=d.lift[k]||{wt:''}; d.lift[k].easy=!d.lift[k].easy; save(); el.classList.toggle('on',d.lift[k].easy); return; }
