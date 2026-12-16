@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 347" font-family="-apple-system,Helvetica,sans-serif">
+<rect width="520" height="347" fill="#fff"/><rect x="40" y="262" width="440" height="14" rx="4" fill="#d9d3ca"/>
+<g stroke="#1d2b26" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<polyline points="120,250 95,215 92,180"/><line x1="120" y1="250" x2="260" y2="250"/>
+<line x1="260" y1="250" x2="430" y2="252"/>
+<line x1="260" y1="242" x2="420" y2="168" stroke="#c8553d"/>
+<polyline points="170,248 200,215"/></g>
+<circle cx="88" cy="160" r="21" fill="#1d2b26"/>
+<path d="M440 200 q20 25 0 45" fill="none" stroke="#c8553d" stroke-width="4" marker-end="url(#a)"/>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c8553d"/></marker></defs>
+<g fill="#6c756f" font-size="22" font-weight="600"><text x="250" y="70">Lie on your side</text><text x="250" y="100">Lift top leg ~45°</text><text x="250" y="130">Toes point forward</text></g>
+</svg>
