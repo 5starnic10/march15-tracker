@@ -58,6 +58,16 @@ input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(
 .extip{font-size:14px;color:var(--muted);margin-top:6px;display:none;line-height:1.4}
 .ex.open .extip{display:block}
 .how{font-size:13px;color:var(--muted);padding:6px 4px;flex:none}
+.load{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.load input{width:76px;padding:8px 10px;text-align:center}
+.chip{border:1.5px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--muted);min-height:36px}
+.chip.on{background:var(--good);border-color:var(--good);color:#fff}
+.sug{font-size:13px;color:var(--muted);width:100%}
+.sug.up{color:var(--good);font-weight:700}
+.review{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:4px}
+.review b{display:block;font-size:20px}
+.review span{font-size:12px;color:var(--muted)}
+.warn{color:var(--accent);font-weight:700}
 .progressbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}
 .progressbar i{display:block;height:100%;background:var(--good);border-radius:9px;transition:width .25s}
 /* trackers */
@@ -130,6 +140,11 @@ nav button.on{color:var(--accent);font-weight:700}
       <div class="water" id="water"></div>
       <div class="hint">Each glass ≈ 250 ml. Water + less salt = less face puffiness.</div>
     </div>
+    <div class="card stat" style="margin-top:10px">
+      <div class="row between"><label for="steps" style="margin:0">Steps</label><span class="sub" id="stepsGoal"></span></div>
+      <input id="steps" inputmode="numeric" type="number" min="0" placeholder="from your phone's Health app" style="margin-top:8px">
+      <div class="progressbar"><i id="stepsBar" style="width:0"></i></div>
+    </div>
     <div class="grid2" style="margin-top:10px">
       <div class="card stat">
         <label for="protein">Protein (g)</label>
@@ -176,10 +191,11 @@ nav button.on{color:var(--accent);font-weight:700}
       <div class="hint"><span style="color:var(--accent)">●</span> your weigh-ins &nbsp; <span style="color:var(--muted)">- - -</span> ~1 lb/week path to goal</div>
     </div>
 
-    <h2>This week</h2>
+    <h2>This week's check-in</h2>
     <div class="card">
       <div id="weekSummary" class="sub"></div>
       <div class="weekdots" id="weekDots"></div>
+      <div class="review" id="review" style="margin-top:14px"></div>
     </div>
 
     <h2>Weigh-ins</h2>
@@ -204,14 +220,27 @@ nav button.on{color:var(--accent);font-weight:700}
         <li>Weeks 1–2: 2 sets of each exercise. Week 3 on: 3 sets.</li>
         <li>Plank starts at 20 sec and goes up 5 sec each week, up to 40 sec.</li>
         <li>Walks start at 15–20 min and grow to 30–35 min.</li>
+        <li>From week 3, workouts A and B end with a short finisher circuit (3 rounds, then 4) to start building stamina.</li>
+        <li>Step goal: 6,000 a day.</li>
         <li>Rest 45–60 sec between sets. If you're too out of breath to talk, slow down.</li>
       </ul></div></details>
-    <details><summary>Phase 2 · Campus gym (→ Mar 15)</summary><div class="dbody">
+    <details><summary>Phase 2 · Campus gym (back on campus → Feb 7)</summary><div class="dbody">
       Mon lower · Tue cardio + abs · Wed upper · Thu rest/walk · Fri full body · Sat cardio · Sun rest.
       <ul>
         <li>Pick a weight where the last 2 reps of each set feel hard but your form still looks clean.</li>
-        <li>When every set feels easy for 2 sessions in a row, go up one weight step.</li>
+        <li>Type the weight you used into the app and tap <b>Felt easy</b> if it was. After 2 easy sessions in a row, the app tells you to go up.</li>
         <li>Incline treadmill walking is easier on stamina than running and burns about the same.</li>
+        <li>Step goal: 8,000 a day.</li>
+      </ul></div></details>
+    <details><summary>Phase 3 · Push (Feb 8 → Mar 15)</summary><div class="dbody">
+      This is the harder final stretch. By now you'll have about 7 weeks of base fitness.
+      <ul>
+        <li>Your main lifts change to 4 sets of 8 reps with heavier weights. Heavier lifting is what tightens up your shape as you lose fat.</li>
+        <li>Every strength day ends with a 4–6 minute finisher circuit.</li>
+        <li>Tuesday becomes interval day: 1 minute hard, 1 minute easy. It starts at 6 rounds and goes up 1 round each week, to 10.</li>
+        <li>Thursday becomes a 30-minute easy incline walk instead of a rest day. Saturday cardio goes up to 40 minutes.</li>
+        <li>Step goal: 10,000 a day.</li>
+        <li>Still take Sunday off. You need rest to recover, and recovering is how you actually get results.</li>
       </ul></div></details>
     <details><summary>Food targets</summary><div class="dbody">
       <ul>
@@ -236,6 +265,7 @@ nav button.on{color:var(--accent);font-weight:700}
     <div class="card" style="display:grid;gap:12px">
       <label>Plan start<input id="sStart" type="date"></label>
       <label>Back on campus (gym phase starts)<input id="sCampus" type="date"></label>
+      <label>Push phase starts (harder final stretch)<input id="sPush" type="date"></label>
       <label>Goal date<input id="sGoalDate" type="date"></label>
       <div class="grid2">
         <label>Start weight (lb)<input id="sStartW" type="number" inputmode="decimal" step="0.1"></label>
@@ -274,7 +304,7 @@ nav button.on{color:var(--accent);font-weight:700}
 <script>
 const KEY = 'mar15-tracker-v1';
 const DEFAULTS = {
-  settings:{start:'2026-12-16',campus:'2027-01-11',goalDate:'2027-03-15',startW:143,goalW:130,cal:1450,prot:95,weighDay:1},
+  settings:{start:'2026-12-16',campus:'2027-01-11',push:'2027-02-08',goalDate:'2027-03-15',startW:143,goalW:130,cal:1450,prot:95,weighDay:1},
   days:{}, weights:[]
 };
 let S = load();
@@ -311,28 +341,36 @@ const EX = {
   roll:{n:'Foam roller cooldown',tip:'Slowly roll calves, thighs, glutes and upper back, ~30–60 sec each. Pause on tight spots. Should feel like a "good hurt," not sharp pain.'},
   walk:{n:'Brisk walk',tip:'Pace where you can talk but not sing. Outside, around the house, or a walking video on YouTube all count.'},
   // gym
-  gsquat:{n:'Goblet squat',tip:'Hold one dumbbell at your chest, squat between your knees, chest tall. Start ~10–15 lb.'},
-  lpress:{n:'Leg press',tip:'Feet hip-width mid-platform, lower until knees ~90°, press without locking your knees.'},
-  wlunge:{n:'Walking lunges',tip:'Long step, back knee toward the floor, drive through front heel. Bodyweight first, then light dumbbells.'},
-  hipthrust:{n:'Hip thrust (machine or bench)',tip:'Upper back on a bench, drive hips up, squeeze glutes at top, chin tucked.'},
-  lcurl:{n:'Leg curl machine',tip:'Pad just above your heels, curl smoothly, lower slowly.'},
-  lat:{n:'Lat pulldown',tip:'Lean back slightly, pull the bar to your upper chest, elbows down and back. Don\'t yank with momentum.'},
-  crow:{n:'Seated cable row',tip:'Sit tall, pull the handle to your belly button, squeeze shoulder blades, return slowly.'},
-  dbpress:{n:'Dumbbell chest press',tip:'Lie on a bench, press the weights up over your chest, lower until elbows are just below the bench.'},
-  dbohp:{n:'Dumbbell shoulder press',tip:'Seated with back support, press up, don\'t arch your lower back.'},
-  dbcurl:{n:'Dumbbell curls',tip:'Elbows at sides, slow on the way down.'},
-  push:{n:'Tricep rope pushdown',tip:'Elbows pinned at sides, push the rope down and slightly apart, control it back up.'},
-  rdl:{n:'Dumbbell Romanian deadlift',tip:'Soft knees, push hips back with a flat back, weights slide down your thighs to mid-shin, squeeze glutes to stand.'},
+  gsquat:{inc:5,n:'Goblet squat',tip:'Hold one dumbbell at your chest, squat between your knees, chest tall. Start ~10–15 lb.'},
+  lpress:{inc:10,n:'Leg press',tip:'Feet hip-width mid-platform, lower until knees ~90°, press without locking your knees.'},
+  wlunge:{inc:5,n:'Walking lunges',tip:'Long step, back knee toward the floor, drive through front heel. Bodyweight first, then light dumbbells.'},
+  hipthrust:{inc:10,n:'Hip thrust (machine or bench)',tip:'Upper back on a bench, drive hips up, squeeze glutes at top, chin tucked.'},
+  lcurl:{inc:5,n:'Leg curl machine',tip:'Pad just above your heels, curl smoothly, lower slowly.'},
+  lat:{inc:5,n:'Lat pulldown',tip:'Lean back slightly, pull the bar to your upper chest, elbows down and back. Don\'t yank with momentum.'},
+  crow:{inc:5,n:'Seated cable row',tip:'Sit tall, pull the handle to your belly button, squeeze shoulder blades, return slowly.'},
+  dbpress:{inc:5,n:'Dumbbell chest press',tip:'Lie on a bench, press the weights up over your chest, lower until elbows are just below the bench.'},
+  dbohp:{inc:5,n:'Dumbbell shoulder press',tip:'Seated with back support, press up, don\'t arch your lower back.'},
+  dbcurl:{inc:5,n:'Dumbbell curls',tip:'Elbows at sides, slow on the way down.'},
+  push:{inc:5,n:'Tricep rope pushdown',tip:'Elbows pinned at sides, push the rope down and slightly apart, control it back up.'},
+  rdl:{inc:5,n:'Dumbbell Romanian deadlift',tip:'Soft knees, push hips back with a flat back, weights slide down your thighs to mid-shin, squeeze glutes to stand.'},
   pushup:{n:'Push-ups (incline or knees)',tip:'Use a bench or Smith bar for incline. Straight line head to knees/heels.'},
-  carry:{n:'Farmer carry',tip:'Heavy-ish dumbbell in each hand, stand tall, walk slowly. Great for core + grip.'},
+  carry:{inc:5,n:'Farmer carry',tip:'Heavy-ish dumbbell in each hand, stand tall, walk slowly. Great for core + grip.'},
   incline:{n:'Incline treadmill walk',tip:'Try incline 6–10, speed 2.5–3.2. Don\'t hold the rails. Talk-but-not-sing pace.'},
   cardio:{n:'Cardio of choice',tip:'Incline walk, bike, elliptical or stair climber — whatever you\'ll actually do. Steady, moderate pace.'},
+  homefin:{n:'Finisher circuit',tip:'30 sec fast bodyweight squats, 30 sec marching high knees, 30 sec rest. That\'s 1 round. Push the pace. It should feel hard by the last round.'},
+  finL:{n:'Finisher · swings + step-ups',tip:'30 sec kettlebell or dumbbell swings (hinge at hips, snap them forward, arms just guide), 30 sec step-ups on a bench, 30 sec rest. That\'s 1 round.'},
+  finU:{n:'Finisher · push-ups + mountain climbers',tip:'8–10 push-ups (incline is fine), then 20 mountain climbers (10/side), short rest. That\'s 1 round. Go fast but keep good form.'},
+  finF:{n:'Finisher · bike sprints',tip:'On the bike: 20 sec all-out, 40 sec easy pedaling. That\'s 1 round. Crank the resistance up on the hard part.'},
+  intervals:{n:'Treadmill intervals',tip:'Hard = fast incline walk or a jog at the hardest pace you can keep for 1 minute. Easy = slow walk. You should be breathing hard by the end of each hard minute.'},
   deadbug:{n:'Dead bug',tip:'On your back, arms up, knees at 90°. Lower opposite arm + leg slowly while pressing your low back into the floor.'},
 };
 
 function phase1Week(date){ return Math.floor(Math.max(0,diffDays(S.settings.start,date))/7)+1; }
 function phase2Week(date){ return Math.floor(Math.max(0,diffDays(S.settings.campus,date))/7)+1; }
+function phase3Week(date){ return Math.floor(Math.max(0,diffDays(S.settings.push,date))/7)+1; }
 function isGym(date){ return date >= S.settings.campus; }
+function phaseOf(date){ const st=S.settings; return date<st.start?0:date<st.campus?1:date<st.push?2:3; }
+const STEP_GOAL=[0,6000,8000,10000];
 
 function workoutFor(date){
   const dow = parse(date).getDay();
@@ -345,6 +383,7 @@ function workoutFor(date){
     const walkShort = [15,20,25,30][Math.min(w,4)-1], walkLong=[20,25,30,35][Math.min(w,4)-1];
     const A = [['squat',`${sets} × 10`],['incpush',`${sets} × 8`],['row',`${sets} × 10 / side`],['bridge',`${sets} × 12`],['ohp',`${sets} × 10`],['plank',`${sets} × ${plank} sec`],['roll','5 min']];
     const B = [['lunge',`${sets} × 8 / side`],['curl',`${sets} × 12`],['wallsit',`${sets} × ${plank} sec`],['birddog',`${sets} × 8 / side`],['tri',`${sets} × 10`],['bike',`${sets} × 15 / side`],['roll','5 min']];
+    if(w>=3){ const f=['homefin',`${w>=4?4:3} rounds`]; A.splice(A.length-1,0,f); B.splice(B.length-1,0,f); }
     const map = {
       1:{title:'Home Workout A',items:A,sub:'~20 min · rest 45–60 sec between sets'},
       2:{title:'Walk day',items:[['walk',`${walkShort} min`]],sub:'Easy cardio. This is a lot of your fat burn.'},
@@ -353,6 +392,19 @@ function workoutFor(date){
       5:{title:'Home Workout A',items:A,sub:'~20 min · rest 45–60 sec between sets'},
       6:{title:'Longer walk',items:[['walk',`${walkLong} min`]],sub:'Put on a podcast and go.'},
       0:{title:'Rest + roll',items:[['roll','10 min']],rest:true,sub:'Foam roll and stretch. Get ready for the week.'},
+    };
+    return map[dow];
+  } else if(phaseOf(date)===3){
+    const w = phase3Week(date);
+    const rounds = Math.min(10,5+w), fin = w>=3?5:4;
+    const map = {
+      1:{title:'Push · Lower body',items:[['gsquat','4 × 8 · heavier'],['rdl','3 × 10'],['wlunge','3 × 10 / side'],['hipthrust','4 × 10'],['lcurl','3 × 12'],['finL',`${fin} rounds`]],sub:'~45 min · rest 60–90 sec · heavier than Phase 2'},
+      2:{title:'Push · Intervals + abs',items:[['intervals',`5 min warm-up · ${rounds} × (1 min hard / 1 min easy) · 5 min cool-down`],['deadbug','3 × 10 / side'],['bike','3 × 20 / side'],['plank','3 × 45 sec']],sub:`~${10+rounds*2+10} min · this is the big fat-burn day`},
+      3:{title:'Push · Upper body',items:[['lat','4 × 8 · heavier'],['crow','3 × 10'],['dbpress','4 × 8 · heavier'],['dbohp','3 × 10'],['dbcurl','3 × 12'],['push','3 × 12'],['finU',`${fin-1} rounds`]],sub:'~45 min · rest 60–90 sec'},
+      4:{title:'Active recovery',items:[['incline','30 min · easy pace']],sub:'Not a rest day in this phase. Easy pace, but you still go.'},
+      5:{title:'Push · Full body',items:[['gsquat','3 × 10'],['rdl','3 × 10'],['lat','3 × 10'],['pushup','3 × 10'],['carry','4 × 30 sec'],['finF',`${fin+1} rounds`]],sub:'~45 min'},
+      6:{title:'Long cardio',items:[['cardio','40 min']],sub:'Steady pace. Put on a show and go.'},
+      0:{title:'Rest + roll',items:[['roll','10 min']],rest:true,sub:'Full rest. Recovery is when your body actually changes.'},
     };
     return map[dow];
   } else {
@@ -373,7 +425,7 @@ function workoutFor(date){
 }
 const fmt = s => parse(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 
-function day(date){ return S.days[date] || (S.days[date]={done:{},water:0,protein:'',cal:'',sleep:'',note:''}); }
+function day(date){ const d = S.days[date] || (S.days[date]={done:{},water:0,protein:'',cal:'',sleep:'',note:''}); d.lift=d.lift||{}; return d; }
 function peekDay(date){ return S.days[date]; }
 function completion(date){
   const wo = workoutFor(date); if(!wo.items.length) return null;
@@ -389,7 +441,7 @@ function renderToday(){
   const d = day(cur), wo = workoutFor(cur), t = todayISO();
   const rel = cur===t?'Today':cur===addDays(t,-1)?'Yesterday':cur===addDays(t,1)?'Tomorrow':DOW[parse(cur).getDay()];
   $('dateLabel').textContent = `${rel} · ${parse(cur).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`;
-  const ph = cur<S.settings.start?'':isGym(cur)?`Phase 2 · Gym · Week ${phase2Week(cur)}`:`Phase 1 · Home · Week ${phase1Week(cur)}`;
+  const P=phaseOf(cur); const ph = P===0?'':P===1?`Phase 1 · Home · Week ${phase1Week(cur)}`:P===2?`Phase 2 · Gym · Week ${phase2Week(cur)}`:`Phase 3 · Push · Week ${phase3Week(cur)}`;
   $('phaseLabel').innerHTML = ph?`<span class="pill ${isGym(cur)?'good':''}">${ph}</span>`:'';
   $('dayTitle').textContent = wo.title;
   $('daySub').textContent = wo.sub||'';
@@ -403,6 +455,7 @@ function renderToday(){
   }
   const si = diffDays(S.settings.start,cur);
   if(si>=0 && si%14===0 && cur<=S.settings.goalDate) b += `<div class="banner"><b>Photo day.</b> Take a front and side photo in the same spot and lighting as last time. It shows face and waist changes better than the scale does.</div>`;
+  if(cur===S.settings.push) b += `<div class="banner"><b>Push phase starts today.</b> You've got 5 weeks left. The workouts get heavier and longer, and you get one fewer rest day. You're ready for it.</div>`;
   if(cur===S.settings.campus) b += `<div class="banner"><b>Gym phase starts today.</b> Go lighter than you think for the first week while you learn the machines.</div>`;
   $('banners').innerHTML = b;
 
@@ -418,6 +471,7 @@ function renderToday(){
           <div class="exname">${EX[k].n}</div>
           <div class="exdose">${dose}</div>
           <div class="extip">${EX[k].tip}</div>
+          ${EX[k].inc && isGym(cur) ? loadRow(k,d) : ''}
         </div>
         <button class="how" data-act="tip">how?</button>
       </div>`).join('') +
@@ -429,24 +483,52 @@ function renderToday(){
   const goal=10;
   $('water').innerHTML = Array.from({length:goal},(_,i)=>`<button class="drop ${i<d.water?'on':''}" data-w="${i+1}" aria-label="${i+1} glasses">${i+1}</button>`).join('');
   $('waterLabel').textContent = `${d.water} / ${goal} glasses`;
+  $('steps').value = d.steps??'';
   $('protein').value = d.protein; $('cal').value = d.cal; $('sleep').value = d.sleep; $('note').value = d.note;
   hints();
 }
+function liftHist(k,before){
+  return Object.keys(S.days).filter(dt=>dt<before && S.days[dt].lift && S.days[dt].lift[k] && S.days[dt].lift[k].wt!=='' && S.days[dt].lift[k].wt!=null)
+    .sort().reverse().map(dt=>({date:dt,...S.days[dt].lift[k]}));
+}
+function suggestion(k){
+  const h=liftHist(k,cur), inc=EX[k].inc;
+  if(!h.length) return {t:'First time: pick a weight where the last 2 reps feel hard.',up:false};
+  const a=h[0], b=h[1];
+  if(a.easy && b && b.easy && +b.wt===+a.wt) return {t:`${a.wt} lb felt easy twice. Go up to ${+a.wt+inc} lb today ↑`,up:true,next:+a.wt+inc};
+  if(a.easy) return {t:`Last time: ${a.wt} lb (easy). One more easy session at this weight, then go up.`,up:false};
+  return {t:`Last time: ${a.wt} lb. Match it, or get 1 more rep.`,up:false};
+}
+function loadRow(k,d){
+  const L=d.lift[k]||{}, sg=suggestion(k);
+  return `<div class="load"><input class="wt" data-k="${k}" type="number" inputmode="decimal" step="2.5" placeholder="${sg.next||'lb'}" value="${L.wt??''}"><span class="sub">lb</span>
+    <button class="chip ${L.easy?'on':''}" data-act="easy">Felt easy</button>
+    <span class="sug ${sg.up?'up':''}">${sg.t}</span></div>`;
+}
 function hints(){
   const d = day(cur);
+  const sg = STEP_GOAL[phaseOf(cur)]||6000, st=+d.steps||0;
+  $('stepsGoal').textContent = st>=sg?`${st.toLocaleString()} · goal hit ✓`:`goal ${sg.toLocaleString()}`;
+  $('stepsBar').style.width = Math.min(100,st/sg*100)+'%';
   const p = +d.protein||0, c = +d.cal||0;
   $('proteinHint').textContent = p>=S.settings.prot?'Goal hit ✓':`Goal ${S.settings.prot} g · ${Math.max(0,S.settings.prot-p)} to go`;
   $('calHint').textContent = c? (c<=S.settings.cal+50?`Target ~${S.settings.cal} ✓`:`Target ~${S.settings.cal}`) : `Target ~${S.settings.cal}`;
 }
 
 $('workout').addEventListener('click',e=>{
+  if(e.target.closest('input')) return;
   const el = e.target.closest('[data-act]'); if(!el) return;
   const row = el.closest('.ex'), k=row.dataset.k;
+  if(el.dataset.act==='easy'){ const d=day(cur); d.lift[k]=d.lift[k]||{wt:''}; d.lift[k].easy=!d.lift[k].easy; save(); el.classList.toggle('on',d.lift[k].easy); return; }
   if(el.dataset.act==='toggle'){
     const d=day(cur); d.done[k]=!d.done[k]; save(); renderToday();
     const c=completion(cur); if(c && c.n===c.total && d.done[k]) toast('Workout complete. Nice work 💪');
     if(navigator.vibrate) navigator.vibrate(10);
   } else row.classList.toggle('open');
+});
+$('workout').addEventListener('input',e=>{
+  if(!e.target.classList.contains('wt')) return;
+  const d=day(cur), k=e.target.dataset.k; d.lift[k]=d.lift[k]||{}; d.lift[k].wt=e.target.value===''?'':+e.target.value; save();
 });
 $('water').addEventListener('click',e=>{
   const b=e.target.closest('[data-w]'); if(!b) return;
@@ -455,7 +537,7 @@ $('water').addEventListener('click',e=>{
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{
   const f=b.dataset.step, d=day(cur); const v=Math.max(0,(+d[f]||0)+(+b.dataset.d)); d[f]=v; save(); $(f).value=v; hints();
 }));
-['protein','cal','sleep','note'].forEach(f=>$(f).addEventListener('input',e=>{ day(cur)[f]=e.target.value; save(); hints(); }));
+['protein','cal','sleep','note','steps'].forEach(f=>$(f).addEventListener('input',e=>{ day(cur)[f]=e.target.value; save(); hints(); }));
 $('prevDay').onclick=()=>{cur=addDays(cur,-1);renderToday();};
 $('nextDay').onclick=()=>{cur=addDays(cur,1);renderToday();};
 
@@ -494,7 +576,25 @@ function renderProgress(){
     dots+=`<div><i class="${cls}"></i>${'MTWTFSS'[i]}</div>`;
   }
   $('weekDots').innerHTML=dots;
-  $('weekSummary').textContent=`${full} of ${sched} planned sessions done this week. Dashed boxes are rest days.`;
+  // review: only days up to today
+  let plannedSoFar=0, doneSoFar=0, logged=[], lifts=0;
+  for(let i=0;i<7;i++){ const dt=addDays(mon,i); if(dt>t) break; if(dt<S.settings.start) continue;
+    const c=completion(dt); if(c && !c.rest && (dt<t || c.n===c.total)){ plannedSoFar++; if(c.n===c.total) doneSoFar++; }
+    const dd=S.days[dt]; logged.push(dd||{});
+    if(dd && dd.lift) for(const [k,v] of Object.entries(dd.lift)){ const h=liftHist(k,dt); if(v.wt!=='' && h.length && +v.wt>Math.max(...h.map(x=>+x.wt||0))) lifts++; }
+  }
+  const avg=f=>{ const v=logged.map(x=>+x[f]).filter(x=>x>0); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
+  const n=logged.length, pG=logged.filter(x=>+x.protein>=S.settings.prot).length, wG=logged.filter(x=>(x.water||0)>=8).length;
+  const missed=plannedSoFar-doneSoFar;
+  $('weekSummary').innerHTML = `${full} of ${sched} planned sessions done this week.` + (missed>0?` <span class="warn">${missed} missed so far.</span> Make one up on a rest day.`:plannedSoFar?' Nothing missed so far ✓':'') + (n?'':' Your check-in fills in as you log days.');
+  const ap=avg('protein'), as=avg('steps'), asl=avg('sleep');
+  $('review').innerHTML = `
+    <div><b>${pG}/${n}</b><span>days protein goal hit</span></div>
+    <div><b>${wG}/${n}</b><span>days 8+ glasses water</span></div>
+    <div><b>${ap?Math.round(ap)+' g':'—'}</b><span>avg protein</span></div>
+    <div><b>${as?Math.round(as).toLocaleString():'—'}</b><span>avg steps</span></div>
+    <div><b>${asl?asl.toFixed(1)+' h':'—'}</b><span>avg sleep</span></div>
+    <div><b>${lifts}</b><span>lifts went up this week</span></div>`;
 }
 $('wTable').addEventListener('click',e=>{const b=e.target.closest('[data-del]'); if(!b) return; S.weights=S.weights.filter(w=>w.date!==b.dataset.del); save(); renderProgress();});
 $('wAdd').onclick=()=>{
@@ -525,7 +625,7 @@ function drawChart(){
 }
 
 // ---------- settings ----------
-const SF={sStart:'start',sCampus:'campus',sGoalDate:'goalDate',sStartW:'startW',sGoalW:'goalW',sCal:'cal',sProt:'prot',sWeighDay:'weighDay'};
+const SF={sStart:'start',sCampus:'campus',sPush:'push',sGoalDate:'goalDate',sStartW:'startW',sGoalW:'goalW',sCal:'cal',sProt:'prot',sWeighDay:'weighDay'};
 function renderSettings(){ for(const [id,k] of Object.entries(SF)) $(id).value=S.settings[k]; }
 $('sSave').onclick=()=>{
   for(const [id,k] of Object.entries(SF)){ const v=$(id).value; S.settings[k]= ['startW','goalW','cal','prot','weighDay'].includes(k)?+v:v; }
