@@ -121,9 +121,15 @@ input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(
 /* trackers */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
-.water{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.drop{width:36px;height:44px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
-.drop.on{background:#5b9bd5;border-color:#5b9bd5;color:#fff}
+.water{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.bottle{border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.bottle.full{border-color:#5b9bd5}
+.bottle button.tap{display:block;margin:0 auto;width:100%}
+.bottle svg{width:64px;height:120px;display:block;margin:0 auto}
+.bottle .bn{font-weight:800;margin-top:4px}
+.bottle .oz{font-size:13px;color:var(--muted)}
+.bottle .ctl{display:flex;gap:6px;margin-top:8px}
+.bottle .ctl button{flex:1;min-height:40px;border-radius:10px;background:var(--line);font-weight:800;font-size:14px}
 .stepper{display:flex;align-items:center;gap:8px}
 .stepper button{width:44px;height:44px;border-radius:12px;background:var(--line);font-size:20px;font-weight:700}
 .stepper input{text-align:center}
@@ -199,7 +205,8 @@ nav button.on{color:var(--accent);font-weight:700}
     <div class="card">
       <div class="row between"><b>Water</b><span class="sub" id="waterLabel"></span></div>
       <div class="water" id="water"></div>
-      <div class="hint">Each glass ≈ 250 ml. Water + less salt = less face puffiness.</div>
+      <div class="progressbar"><i id="waterBar"></i></div>
+      <div class="hint">Tap a bottle to add ¼ (10 oz). Finish both (80 oz, about 2.4 L) each day. If you refill one, keep tapping past full. Water and less salt = less face puffiness.</div>
     </div>
     <div class="card stat" style="margin-top:10px">
       <div class="row between"><label for="steps" style="margin:0">Steps</label><span class="sub" id="stepsGoal"></span></div>
@@ -303,7 +310,7 @@ nav button.on{color:var(--accent);font-weight:700}
       </ul></div></details>
     <details><summary>Face-specific</summary><div class="dbody">
       <ul>
-        <li>Drink about 2.5 L of water a day and eat less salt. You'll usually see less puffiness within a few days.</li>
+        <li>Finish your Owala and your Stanley every day (80 oz, about 2.4 L) and eat less salt. You'll usually see less puffiness within a few days.</li>
         <li>Sleep 7–8 hours. Short sleep shows up as puffiness.</li>
         <li>Facial exercises and gadgets don't burn fat. Losing overall fat is what changes your face shape.</li>
       </ul></div></details>
@@ -519,6 +526,25 @@ function workoutFor(date){
 const fmt = s => parse(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 
 function day(date){ const d = S.days[date] || (S.days[date]={done:{},water:0,protein:'',cal:'',sleep:'',note:''}); d.lift=d.lift||{}; d.food=d.food||[]; d.snacks=d.snacks||[]; return d; }
+const BOTTLES=[{id:'owala',n:'Owala',oz:40,col:'#3aa6a0'},{id:'stanley',n:'Stanley',oz:40,col:'#5b9bd5'}];
+const WATER_GOAL=80;
+function waterOz(d){ if(!d) return 0; if(d.bottles) return BOTTLES.reduce((a,b)=>a+(d.bottles[b.id]||0)*b.oz/4,0); return Math.round((d.water||0)*8.45); }
+function addWater(d,quarters,which){
+  d.bottles=d.bottles||{owala:0,stanley:0};
+  if(!which){ which=(BOTTLES.find(b=>(d.bottles[b.id]||0)<4)||BOTTLES[0]).id; }
+  d.bottles[which]=Math.max(0,Math.min(12,(d.bottles[which]||0)+quarters)); d.water=0;
+}
+function bottleSVG(b,q){
+  const lvl=Math.min(4,q)/4, top=30, h=82, fy=top+h*(1-lvl);
+  const body = b.id==='stanley'
+    ? 'M14 24 h36 v10 q4 2 4 8 v68 q0 8 -8 8 h-28 q-8 0 -8 -8 v-68 q0 -6 4 -8 z'
+    : 'M16 22 h32 q4 0 4 6 v80 q0 10 -10 10 h-20 q-10 0 -10 -10 v-80 q0 -6 4 -6 z';
+  const cap = b.id==='stanley' ? '<rect x="18" y="12" width="28" height="12" rx="3"/><path d="M50 40 h6 q6 0 6 8 v30 q0 8 -6 8 h-6" fill="none" stroke="currentColor" stroke-width="4"/>' : '<rect x="20" y="8" width="24" height="14" rx="5"/><rect x="26" y="3" width="12" height="6" rx="3"/>';
+  return `<svg viewBox="0 0 66 122" aria-hidden="true"><defs><clipPath id="cl-${b.id}"><path d="${body}"/></clipPath></defs>
+    <g fill="var(--line)" color="var(--line)">${cap}</g><path d="${body}" fill="var(--card)" stroke="var(--line)" stroke-width="2.5"/>
+    <rect x="0" y="${fy}" width="66" height="${122-fy}" fill="${b.col}" clip-path="url(#cl-${b.id})" opacity=".9"/>
+    <path d="${body}" fill="none" stroke="${q>=4?b.col:'var(--muted)'}" stroke-width="2.5" opacity=".7"/></svg>`;
+}
 function totals(d){
   const t={k:0,p:0,c:0,f:0};
   if(!d) return t;
@@ -580,9 +606,13 @@ function renderToday(){
   }
 
   // water
-  const goal=10;
-  $('water').innerHTML = Array.from({length:goal},(_,i)=>`<button class="drop ${i<d.water?'on':''}" data-w="${i+1}" aria-label="${i+1} glasses">${i+1}</button>`).join('');
-  $('waterLabel').textContent = `${d.water} / ${goal} glasses`;
+  const bq=d.bottles||{}; const oz=waterOz(d);
+  $('water').innerHTML = BOTTLES.map(b=>{ const q=bq[b.id]||0, boz=q*b.oz/4, refills=Math.floor(q/4);
+    return `<div class="bottle ${q>=4?'full':''}"><button class="tap" data-bottle="${b.id}" data-q="1" aria-label="Add a quarter ${b.n}">${bottleSVG(b,q>=4&&q%4===0?4:q%4|| (q?4:0))}</button>
+      <div class="bn">${b.n}</div><div class="oz">${q>4?`${boz} oz · refilled ✓`:`${boz} / ${b.oz} oz${q===4?' ✓':''}`}</div>
+      <div class="ctl"><button data-bottle="${b.id}" data-q="-1" aria-label="Remove a quarter">−¼</button><button data-bottle="${b.id}" data-q="4" aria-label="Mark full">${q>=4?'+refill':'Full'}</button></div></div>`; }).join('');
+  $('waterLabel').textContent = `${oz} / ${WATER_GOAL} oz${oz>=WATER_GOAL?' ✓':''}`;
+  $('waterBar').style.width=Math.min(100,oz/WATER_GOAL*100)+'%'; $('waterBar').style.background='#5b9bd5';
   $('steps').value = d.steps??'';
   $('sleep').value = d.sleep; $('note').value = d.note;
   renderFood();
@@ -625,7 +655,7 @@ const QUOTES = [
   "Think how good it'll feel to say you did it.",
   "Consistency beats intensity. Showing up beats being perfect.",
   "Eat the protein. Drink the water. Do the workout. Then repeat.",
-  "One more glass of water. One more set. One more day.",
+  "One more sip from the Stanley. One more set. One more day.",
   "The scale is just data. The habit is what matters.",
   "Six weeks from now you'll wish you'd started today. Good thing you did.",
   "Bad days still count if you show up for them.",
@@ -650,7 +680,7 @@ function coachNotes(){
   // missed sessions in the last 3 days
   const missed=[];
   for(let i=1;i<=3;i++){ const dt=addDays(t,-i); if(dt<S.settings.start) break; const cc=completion(dt); if(cc && !cc.rest && cc.n<cc.total) missed.push(dt); }
-  const lastLog = Object.keys(S.days).filter(k=>k<t && (Object.values(S.days[k].done||{}).some(Boolean)||S.days[k].water>0||S.days[k].protein||(S.days[k].food||[]).length)).sort().pop();
+  const lastLog = Object.keys(S.days).filter(k=>k<t && (Object.values(S.days[k].done||{}).some(Boolean)||S.days[k].water>0||waterOz(S.days[k])>0||S.days[k].protein||(S.days[k].food||[]).length)).sort().pop();
   const gap = lastLog? diffDays(lastLog,t) : null;
   const doneToday = c && !c.rest && c.n===c.total;
   if(doneToday){}
@@ -661,7 +691,9 @@ function coachNotes(){
     if(hr>=20) out.push({ic:'🌙',h:'Today\'s workout still isn\'t done.',t:`It's ${hr-12}pm. Do just the first ${Math.min(3,c.total)} exercises right now. 10 minutes still counts.`});
     else if(hr>=17 && c.n===0) out.push({ic:'💪',h:'Evening check.',t:`${wo.title} is still waiting. Put your shoes on and you're halfway there.`});
   }
-  if(hr>=14 && (d.water||0)<3) out.push({ic:'💧',h:`It's ${hr>12?hr-12:hr}pm and you've had ${d.water||0} glass${d.water===1?'':'es'} of water.`,t:'Go fill one up now. Water is the fastest way to cut face puffiness.'});
+  const oz=waterOz(d);
+  if(hr>=14 && hr<19 && oz<30) out.push({ic:'💧',h:`It's ${hr>12?hr-12:hr}pm and you've had ${oz} oz of water.`,t:'You should be done with your Owala by now. Take some big sips. Water is the fastest way to cut face puffiness.'});
+  else if(hr>=19 && oz<60) out.push({ic:'💧',h:`Only ${oz} of 80 oz today.`,t:'Finish your Stanley before bed, or at least get it half done.'});
   const T=totals(d);
   if(hr>=19 && !T.k && !T.p) out.push({ic:'🍽️',h:'No food logged today.',t:'Log what you ate. Even rough estimates help, and the Plate estimate tab makes your dad\'s cooking quick to log.'});
   else if(hr>=19 && T.p < S.settings.prot-25) out.push({ic:'🍗',h:`Protein is at ${Math.round(T.p)} g of ${S.settings.prot}.`,t:'Close the gap tonight with Greek yogurt, eggs, cottage cheese or a shake.'});
@@ -709,8 +741,10 @@ $('workout').addEventListener('input',e=>{
   const d=day(cur), k=e.target.dataset.k; d.lift[k]=d.lift[k]||{}; d.lift[k].wt=e.target.value===''?'':+e.target.value; save();
 });
 $('water').addEventListener('click',e=>{
-  const b=e.target.closest('[data-w]'); if(!b) return;
-  const d=day(cur), n=+b.dataset.w; d.water = d.water===n? n-1 : n; save(); renderToday();
+  const b=e.target.closest('[data-bottle]'); if(!b) return;
+  const d=day(cur); let q=+b.dataset.q;
+  if(q===4){ const cq=(d.bottles||{})[b.dataset.bottle]||0; q = cq<4 ? 4-cq : 4; }
+  addWater(d,q,b.dataset.bottle); save(); renderToday(); if(navigator.vibrate) navigator.vibrate(10);
 });
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{
   const f=b.dataset.step, d=day(cur); const v=Math.max(0,(+d[f]||0)+(+b.dataset.d)); d[f]=v; save(); $(f).value=v; hints();
@@ -897,7 +931,7 @@ function openDetail(food){
 $('addFoodBtn').onclick=()=>openAdd('search');
 
 // ---------- snack helper ----------
-const DISTRACT=['Drink a full glass of water right now.','Brush your teeth. Food tastes weird after.','Walk around the house or go up and down the stairs.','Text someone or call a friend.','Do 10 squats. Seriously, right now.','Step outside for some fresh air.','Make a cup of tea.','Tidy one small thing: your desk, bed or bag.','Put on one song and stretch.'];
+const DISTRACT=['Chug a quarter of your Stanley or Owala right now.','Brush your teeth. Food tastes weird after.','Walk around the house or go up and down the stairs.','Text someone or call a friend.','Do 10 squats. Seriously, right now.','Step outside for some fresh air.','Make a cup of tea.','Tidy one small thing: your desk, bed or bag.','Put on one song and stretch.'];
 function logUrge(outcome,silent){
   const d=day(todayISO()); const u=d.snacks[d.snacks.length-1];
   if(u && !u.outcome) u.outcome=outcome; save();
@@ -928,14 +962,14 @@ function snackTimer(){
   $('sheetBody').innerHTML=`<div class="sub" style="text-align:center">Cravings usually peak and then fade within 10 minutes. Do this while you wait:</div>
     <div class="timer" id="snT">10:00</div>
     <div class="card" style="text-align:center;font-weight:700;font-size:17px" id="snTip">${DISTRACT[0]}</div>
-    <div class="row" style="margin-top:10px"><button class="ghost" id="snNext" style="flex:1">Another idea</button><button class="ghost" id="snWater" style="flex:1">💧 +1 glass</button></div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="snNext" style="flex:1">Another idea</button><button class="ghost" id="snWater" style="flex:1">💧 +¼ bottle</button></div>
     <button class="primary" id="snGone" style="width:100%;margin-top:18px">Craving's gone 💪</button>
     <button class="ghost" id="snStill" style="width:100%;margin-top:8px">I still want it</button>`;
   const tick=()=>{ const left=Math.max(0,600-Math.floor((Date.now()-S.snackTimer.start)/1000)); const el=$('snT'); if(!el) return clearInterval(sheetState.tick);
     el.textContent=`${Math.floor(left/60)}:${pad(left%60)}`; if(!left){ clearInterval(sheetState.tick); el.textContent='Done!'; $('snTip').textContent='10 minutes are up. Still craving it, or did it pass?'; } };
   tick(); sheetState.tick=setInterval(tick,1000);
   $('snNext').onclick=()=>{ tip=(tip+1)%DISTRACT.length; $('snTip').textContent=DISTRACT[tip]; };
-  $('snWater').onclick=()=>{ const d=day(todayISO()); d.water=Math.min(10,(d.water||0)+1); save(); toast(`Water: ${d.water} glasses`); if(cur===todayISO()) renderToday(); };
+  $('snWater').onclick=()=>{ const d=day(todayISO()); addWater(d,1); save(); toast(`Water: ${waterOz(d)} / ${WATER_GOAL} oz`); if(cur===todayISO()) renderToday(); };
   $('snGone').onclick=()=>{ logUrge('resisted'); S.snackTimer=null; save(); closeSheet(); renderToday(); toast('You beat that craving 🎉'); };
   $('snStill').onclick=()=>{ clearInterval(sheetState.tick); S.snackTimer=null; save(); snackSwaps(false); };
 }
@@ -1081,14 +1115,14 @@ function renderProgress(){
   }
   const avg=f=>{ const v=logged.map(x=>+x[f]).filter(x=>x>0); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
   logged=logged.map(x=>({...x,protein:totals(x).p,kcal:totals(x).k}));
-  const n=logged.length, pG=logged.filter(x=>+x.protein>=S.settings.prot).length, wG=logged.filter(x=>(x.water||0)>=8).length;
+  const n=logged.length, pG=logged.filter(x=>+x.protein>=S.settings.prot).length, wG=logged.filter(x=>waterOz(x)>=WATER_GOAL).length;
   const urges=logged.flatMap(x=>x.snacks||[]), beat=urges.filter(u=>u.outcome==='resisted'||u.outcome==='swap').length;
   const missed=plannedSoFar-doneSoFar;
   $('weekSummary').innerHTML = `${full} of ${sched} planned sessions done this week.` + (missed>0?` <span class="warn">${missed} missed so far.</span> Make one up on a rest day.`:plannedSoFar?' Nothing missed so far ✓':'') + (n?'':' Your check-in fills in as you log days.');
   const ap=avg('protein'), as=avg('steps'), asl=avg('sleep');
   $('review').innerHTML = `
     <div><b>${pG}/${n}</b><span>days protein goal hit</span></div>
-    <div><b>${wG}/${n}</b><span>days 8+ glasses water</span></div>
+    <div><b>${wG}/${n}</b><span>days both bottles finished</span></div>
     <div><b>${ap?Math.round(ap)+' g':'—'}</b><span>avg protein</span></div>
     <div><b>${as?Math.round(as).toLocaleString():'—'}</b><span>avg steps</span></div>
     <div><b>${asl?asl.toFixed(1)+' h':'—'}</b><span>avg sleep</span></div>

@@ -7,9 +7,9 @@ only = sys.argv[1:]  # optional: limit to these dates (testing)
 APP = 'https://5starnic10.github.io/march15-tracker/'
 
 WATER_LINES = [
-    "Goal: 10 glasses of water and 95 g of protein. Where are you at?",
+    "Goal: finish your Owala AND your Stanley (80 oz) and hit 95 g protein. Where are you at?",
     "Water and protein check. Log them now before you forget.",
-    "Behind on water? Drink a glass now. Short on protein? Have Greek yogurt, eggs or a shake.",
+    "Is your Stanley done yet? Short on protein? Have Greek yogurt, eggs or a shake.",
     "Puffy face fix: water up, salt down. Log today's numbers.",
 ]
 
