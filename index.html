@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15201c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mar 15">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Mar 15 Plan</title>
+<style>
+:root{
+  --bg:#f6f1ea; --card:#fffdf9; --ink:#1d2b26; --muted:#6c756f; --line:#e6ddd1;
+  --accent:#c8553d; --accent-soft:#f6ddd5; --good:#2f6f56; --good-soft:#dcebe3;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15201c; --card:#1d2a25; --ink:#eef0ea; --muted:#9aa59f; --line:#2c3a34;
+    --accent:#e07a5f; --accent-soft:#3a2a24; --good:#6fc29b; --good-soft:#1f3a2f; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:14px 16px 24px}
+h1{font-size:28px;margin:6px 0 2px;letter-spacing:-.02em}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:24px 0 8px;font-weight:700}
+.sub{color:var(--muted);font-size:14px}
+button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.datebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.navbtn{width:44px;height:44px;border-radius:50%;font-size:22px;color:var(--muted)}
+.navbtn:active{background:var(--line)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.countdown{display:flex;gap:16px;margin-top:12px}
+.countdown div b{display:block;font-size:22px}
+.countdown div span{font-size:12px;color:var(--muted)}
+/* checklist */
+.ex{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.ex:first-child{border-top:0;padding-top:2px}
+.check{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px;transition:.15s}
+.check svg{opacity:0;transition:.15s}
+.ex.done .check{background:var(--good);border-color:var(--good)}
+.ex.done .check svg{opacity:1}
+.ex.done .exname{color:var(--muted);text-decoration:line-through}
+.exbody{flex:1;min-width:0}
+.exname{font-weight:700}
+.exdose{color:var(--accent);font-weight:700;font-size:14px;margin-top:1px}
+.extip{font-size:14px;color:var(--muted);margin-top:6px;display:none;line-height:1.4}
+.ex.open .extip{display:block}
+.how{font-size:13px;color:var(--muted);padding:6px 4px;flex:none}
+.progressbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}
+.progressbar i{display:block;height:100%;background:var(--good);border-radius:9px;transition:width .25s}
+/* trackers */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+.water{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.drop{width:36px;height:44px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.drop.on{background:#5b9bd5;border-color:#5b9bd5;color:#fff}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:44px;height:44px;border-radius:12px;background:var(--line);font-size:20px;font-weight:700}
+.stepper input{text-align:center}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.banner{border-radius:var(--r);padding:12px 14px;background:var(--accent-soft);color:var(--ink);margin-top:12px;font-size:15px;line-height:1.4}
+.banner b{color:var(--accent)}
+.primary{background:var(--accent);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;min-height:44px}
+.ghost{border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600}
+/* chart */
+#chart{width:100%;height:220px;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:10px 4px;border-top:1px solid var(--line)}
+td.r{text-align:right}
+.del{color:var(--muted);font-size:13px;padding:4px 8px}
+.weekdots{display:flex;gap:6px;margin-top:10px}
+.weekdots div{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+.weekdots i{display:block;height:28px;border-radius:8px;background:var(--line);margin-bottom:4px}
+.weekdots i.full{background:var(--good)}
+.weekdots i.part{background:var(--good-soft);border:2px solid var(--good)}
+.weekdots i.rest{background:transparent;border:2px dashed var(--line)}
+/* plan */
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+summary{padding:14px;font-weight:700;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--muted)}
+details[open] summary::after{content:"–"}
+.dbody{padding:0 14px 14px;line-height:1.5;font-size:15px}
+.dbody ul{padding-left:18px;margin:6px 0}
+/* tabs */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .in{display:flex;max-width:560px;width:100%}
+nav button{flex:1;padding:10px 0 8px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--accent);font-weight:700}
+.view{display:none}.view.on{display:block}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main>
+  <!-- TODAY -->
+  <section class="view on" id="v-today">
+    <div class="datebar">
+      <button class="navbtn" id="prevDay" aria-label="Previous day">‹</button>
+      <div style="text-align:center">
+        <div class="sub" id="dateLabel"></div>
+        <div style="font-size:13px;margin-top:2px" id="phaseLabel"></div>
+      </div>
+      <button class="navbtn" id="nextDay" aria-label="Next day">›</button>
+    </div>
+    <h1 id="dayTitle"></h1>
+    <div class="sub" id="daySub"></div>
+    <div id="banners"></div>
+
+    <h2 id="workoutHead">Workout</h2>
+    <div class="card" id="workout"></div>
+
+    <h2>Daily habits</h2>
+    <div class="card">
+      <div class="row between"><b>Water</b><span class="sub" id="waterLabel"></span></div>
+      <div class="water" id="water"></div>
+      <div class="hint">Each glass ≈ 250 ml. Water + less salt = less face puffiness.</div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="card stat">
+        <label for="protein">Protein (g)</label>
+        <div class="stepper"><button data-step="protein" data-d="-10">−</button><input id="protein" inputmode="numeric" type="number" min="0"><button data-step="protein" data-d="10">+</button></div>
+        <div class="hint" id="proteinHint"></div>
+      </div>
+      <div class="card stat">
+        <label for="cal">Calories</label>
+        <input id="cal" inputmode="numeric" type="number" min="0" placeholder="optional">
+        <div class="hint" id="calHint"></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="card stat">
+        <label for="sleep">Sleep (hrs)</label>
+        <div class="stepper"><button data-step="sleep" data-d="-0.5">−</button><input id="sleep" inputmode="decimal" type="number" step="0.5" min="0"><button data-step="sleep" data-d="0.5">+</button></div>
+        <div class="hint">Goal 7–8</div>
+      </div>
+      <div class="card stat">
+        <label for="note">Note</label>
+        <input id="note" placeholder="how'd it feel?">
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="view" id="v-progress">
+    <h1>Progress</h1>
+    <div class="sub" id="progSub"></div>
+    <div class="countdown" id="progStats"></div>
+
+    <h2>Log weight</h2>
+    <div class="card">
+      <div class="row">
+        <input id="wDate" type="date" style="flex:1.2">
+        <input id="wVal" type="number" inputmode="decimal" step="0.1" placeholder="lbs" style="flex:1">
+        <button class="primary" id="wAdd">Save</button>
+      </div>
+      <div class="hint">Weigh once a week, same morning, after the bathroom, before eating. Day-to-day swings are just water.</div>
+    </div>
+
+    <h2>Weight vs. on-track line</h2>
+    <div class="card"><svg id="chart" role="img" aria-label="Weight chart"></svg>
+      <div class="hint"><span style="color:var(--accent)">●</span> your weigh-ins &nbsp; <span style="color:var(--muted)">- - -</span> ~1 lb/week path to goal</div>
+    </div>
+
+    <h2>This week</h2>
+    <div class="card">
+      <div id="weekSummary" class="sub"></div>
+      <div class="weekdots" id="weekDots"></div>
+    </div>
+
+    <h2>Weigh-ins</h2>
+    <div class="card"><table id="wTable"></table></div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="view" id="v-plan">
+    <h1>The plan</h1>
+    <div class="sub">Dec 16 → Mar 15 · ~1 lb/week · slow start, steady build</div>
+    <h2>How it works</h2>
+    <details open><summary>The honest basics</summary><div class="dbody">
+      <ul>
+        <li>You can't spot-reduce face or belly fat. Overall fat loss is what slims both, and the face is often one of the first places it shows.</li>
+        <li>Food does most of the fat-loss work. Workouts keep the weight you lose coming from fat instead of muscle, and they build stamina.</li>
+        <li>Healthy pace: about 1 lb/week. Over 13 weeks that's about 10–14 lbs.</li>
+        <li>If your weight stays flat for 2+ weeks, cut about 100–150 calories a day. Don't add punishing workouts.</li>
+      </ul></div></details>
+    <details><summary>Phase 1 · Home (now → back on campus)</summary><div class="dbody">
+      Mon A · Tue walk · Wed B · Thu rest/easy walk · Fri A · Sat longer walk · Sun rest + roller.
+      <ul>
+        <li>Weeks 1–2: 2 sets of each exercise. Week 3 on: 3 sets.</li>
+        <li>Plank starts at 20 sec and goes up 5 sec each week, up to 40 sec.</li>
+        <li>Walks start at 15–20 min and grow to 30–35 min.</li>
+        <li>Rest 45–60 sec between sets. If you're too out of breath to talk, slow down.</li>
+      </ul></div></details>
+    <details><summary>Phase 2 · Campus gym (→ Mar 15)</summary><div class="dbody">
+      Mon lower · Tue cardio + abs · Wed upper · Thu rest/walk · Fri full body · Sat cardio · Sun rest.
+      <ul>
+        <li>Pick a weight where the last 2 reps of each set feel hard but your form still looks clean.</li>
+        <li>When every set feels easy for 2 sessions in a row, go up one weight step.</li>
+        <li>Incline treadmill walking is easier on stamina than running and burns about the same.</li>
+      </ul></div></details>
+    <details><summary>Food targets</summary><div class="dbody">
+      <ul>
+        <li><b>Calories:</b> about 1,400–1,500 a day. Your estimated maintenance is about 1,800–1,950.</li>
+        <li><b>Protein:</b> 90–100 g a day from chicken, eggs, Greek yogurt, tofu, beans, fish, or protein shakes.</li>
+        <li>Make half your plate vegetables, add a palm-sized portion of protein, and keep carbs to about a fist.</li>
+        <li>Cut back on salty packaged food (chips, ramen, fast food). Salt makes you hold water, and that shows in your face first.</li>
+        <li>These are estimates, not medical advice. If you have health conditions, check with a doctor.</li>
+      </ul></div></details>
+    <details><summary>Face-specific</summary><div class="dbody">
+      <ul>
+        <li>Drink about 2.5 L of water a day and eat less salt. You'll usually see less puffiness within a few days.</li>
+        <li>Sleep 7–8 hours. Short sleep shows up as puffiness.</li>
+        <li>Facial exercises and gadgets don't burn fat. Losing overall fat is what changes your face shape.</li>
+      </ul></div></details>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="v-settings">
+    <h1>Settings</h1>
+    <h2>Your plan</h2>
+    <div class="card" style="display:grid;gap:12px">
+      <label>Plan start<input id="sStart" type="date"></label>
+      <label>Back on campus (gym phase starts)<input id="sCampus" type="date"></label>
+      <label>Goal date<input id="sGoalDate" type="date"></label>
+      <div class="grid2">
+        <label>Start weight (lb)<input id="sStartW" type="number" inputmode="decimal" step="0.1"></label>
+        <label>Goal weight (lb)<input id="sGoalW" type="number" inputmode="decimal" step="0.1"></label>
+      </div>
+      <div class="grid2">
+        <label>Calorie target<input id="sCal" type="number" inputmode="numeric"></label>
+        <label>Protein target (g)<input id="sProt" type="number" inputmode="numeric"></label>
+      </div>
+      <label>Weigh-in day<select id="sWeighDay">
+        <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
+      </select></label>
+      <button class="primary" id="sSave">Save settings</button>
+    </div>
+    <h2>Backup</h2>
+    <div class="card">
+      <div class="sub" style="margin-bottom:10px">Your data stays on this phone and isn't uploaded anywhere. Export a backup now and then.</div>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="ghost" id="exportBtn">Export backup</button>
+        <label class="ghost" style="display:inline-flex;align-items:center">Import backup<input id="importFile" type="file" accept="application/json" style="display:none"></label>
+      </div>
+    </div>
+    <h2>Install on your phone</h2>
+    <div class="card sub" style="line-height:1.5">On iPhone, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b>. It opens full-screen and works offline.</div>
+  </section>
+</main>
+
+<nav><div class="in">
+  <button data-tab="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Today</button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>Progress</button>
+  <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg>Plan</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'mar15-tracker-v1';
+const DEFAULTS = {
+  settings:{start:'2026-12-16',campus:'2027-01-11',goalDate:'2027-03-15',startW:143,goalW:130,cal:1450,prot:95,weighDay:1},
+  days:{}, weights:[]
+};
+let S = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.settings) return {...DEFAULTS,...s,settings:{...DEFAULTS.settings,...s.settings}}; }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+// ---------- dates ----------
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (s,n) => { const d=parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const diffDays = (a,b) => Math.round((parse(b)-parse(a))/864e5);
+const todayISO = () => iso(new Date());
+const DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let cur = todayISO();
+
+// ---------- plan ----------
+const EX = {
+  squat:{n:'Bodyweight squats',tip:'Feet shoulder-width, sit hips back like a chair, chest up, knees track over toes. Go only as low as feels OK.'},
+  incpush:{n:'Incline push-ups',tip:'Hands on a counter or couch arm, body in a straight line, lower your chest to the edge, push back. Higher surface = easier.'},
+  row:{n:'Dumbbell rows (5 lb)',tip:'One hand + knee on the couch, back flat. Pull the weight to your hip, squeeze your shoulder blade, lower slowly.'},
+  bridge:{n:'Glute bridges',tip:'Lie on back, knees bent, feet flat. Push through heels to lift hips, squeeze glutes at the top for 1 sec.'},
+  ohp:{n:'Shoulder press (5 lb)',tip:'Standing, weights at shoulders, press straight up without arching your back. Lower slowly.'},
+  plank:{n:'Plank',tip:'Forearms on floor, body straight from head to heels, squeeze belly + glutes. Knees down is totally fine to start.'},
+  lunge:{n:'Reverse lunges',tip:'Step one foot back, lower both knees to ~90°, push through the front heel to return. Hold a wall for balance if needed.'},
+  curl:{n:'Bicep curls (5 lb)',tip:'Elbows pinned at your sides, curl up, lower slowly over 2–3 seconds — the slow part is where the work is.'},
+  wallsit:{n:'Wall sit',tip:'Back flat on a wall, slide down until knees are bent (90° or higher if that\'s too hard). Breathe.'},
+  birddog:{n:'Bird-dog',tip:'On hands and knees, reach opposite arm + leg out long, pause 2 sec, switch. Keep hips level — slow is the point.'},
+  tri:{n:'Overhead tricep extension (5 lb)',tip:'Hold one weight with both hands overhead, bend elbows to lower it behind your head, straighten back up.'},
+  bike:{n:'Bicycle crunches',tip:'On your back, opposite elbow toward opposite knee, other leg extends. Slow and controlled beats fast.'},
+  roll:{n:'Foam roller cooldown',tip:'Slowly roll calves, thighs, glutes and upper back, ~30–60 sec each. Pause on tight spots. Should feel like a "good hurt," not sharp pain.'},
+  walk:{n:'Brisk walk',tip:'Pace where you can talk but not sing. Outside, around the house, or a walking video on YouTube all count.'},
+  // gym
+  gsquat:{n:'Goblet squat',tip:'Hold one dumbbell at your chest, squat between your knees, chest tall. Start ~10–15 lb.'},
+  lpress:{n:'Leg press',tip:'Feet hip-width mid-platform, lower until knees ~90°, press without locking your knees.'},
+  wlunge:{n:'Walking lunges',tip:'Long step, back knee toward the floor, drive through front heel. Bodyweight first, then light dumbbells.'},
+  hipthrust:{n:'Hip thrust (machine or bench)',tip:'Upper back on a bench, drive hips up, squeeze glutes at top, chin tucked.'},
+  lcurl:{n:'Leg curl machine',tip:'Pad just above your heels, curl smoothly, lower slowly.'},
+  lat:{n:'Lat pulldown',tip:'Lean back slightly, pull the bar to your upper chest, elbows down and back. Don\'t yank with momentum.'},
+  crow:{n:'Seated cable row',tip:'Sit tall, pull the handle to your belly button, squeeze shoulder blades, return slowly.'},
+  dbpress:{n:'Dumbbell chest press',tip:'Lie on a bench, press the weights up over your chest, lower until elbows are just below the bench.'},
+  dbohp:{n:'Dumbbell shoulder press',tip:'Seated with back support, press up, don\'t arch your lower back.'},
+  dbcurl:{n:'Dumbbell curls',tip:'Elbows at sides, slow on the way down.'},
+  push:{n:'Tricep rope pushdown',tip:'Elbows pinned at sides, push the rope down and slightly apart, control it back up.'},
+  rdl:{n:'Dumbbell Romanian deadlift',tip:'Soft knees, push hips back with a flat back, weights slide down your thighs to mid-shin, squeeze glutes to stand.'},
+  pushup:{n:'Push-ups (incline or knees)',tip:'Use a bench or Smith bar for incline. Straight line head to knees/heels.'},
+  carry:{n:'Farmer carry',tip:'Heavy-ish dumbbell in each hand, stand tall, walk slowly. Great for core + grip.'},
+  incline:{n:'Incline treadmill walk',tip:'Try incline 6–10, speed 2.5–3.2. Don\'t hold the rails. Talk-but-not-sing pace.'},
+  cardio:{n:'Cardio of choice',tip:'Incline walk, bike, elliptical or stair climber — whatever you\'ll actually do. Steady, moderate pace.'},
+  deadbug:{n:'Dead bug',tip:'On your back, arms up, knees at 90°. Lower opposite arm + leg slowly while pressing your low back into the floor.'},
+};
+
+function phase1Week(date){ return Math.floor(Math.max(0,diffDays(S.settings.start,date))/7)+1; }
+function phase2Week(date){ return Math.floor(Math.max(0,diffDays(S.settings.campus,date))/7)+1; }
+function isGym(date){ return date >= S.settings.campus; }
+
+function workoutFor(date){
+  const dow = parse(date).getDay();
+  if(date < S.settings.start) return {title:'Before plan start',items:[],rest:true,sub:'Your plan starts '+fmt(S.settings.start)+'.'};
+  if(date > S.settings.goalDate) return {title:'Goal date passed 🎉',items:[],rest:true,sub:'Keep the habits going. Update the goal date in Settings if you want to continue.'};
+  if(!isGym(date)){
+    const w = phase1Week(date);
+    const sets = w>=3?3:2;
+    const plank = Math.min(40,20+(w-1)*5);
+    const walkShort = [15,20,25,30][Math.min(w,4)-1], walkLong=[20,25,30,35][Math.min(w,4)-1];
+    const A = [['squat',`${sets} × 10`],['incpush',`${sets} × 8`],['row',`${sets} × 10 / side`],['bridge',`${sets} × 12`],['ohp',`${sets} × 10`],['plank',`${sets} × ${plank} sec`],['roll','5 min']];
+    const B = [['lunge',`${sets} × 8 / side`],['curl',`${sets} × 12`],['wallsit',`${sets} × ${plank} sec`],['birddog',`${sets} × 8 / side`],['tri',`${sets} × 10`],['bike',`${sets} × 15 / side`],['roll','5 min']];
+    const map = {
+      1:{title:'Home Workout A',items:A,sub:'~20 min · rest 45–60 sec between sets'},
+      2:{title:'Walk day',items:[['walk',`${walkShort} min`]],sub:'Easy cardio. This is a lot of your fat burn.'},
+      3:{title:'Home Workout B',items:B,sub:'~20 min · rest 45–60 sec between sets'},
+      4:{title:'Rest day',items:[['walk','optional 10–15 min easy']],rest:true,sub:'Recovery counts. An easy walk is a bonus.'},
+      5:{title:'Home Workout A',items:A,sub:'~20 min · rest 45–60 sec between sets'},
+      6:{title:'Longer walk',items:[['walk',`${walkLong} min`]],sub:'Put on a podcast and go.'},
+      0:{title:'Rest + roll',items:[['roll','10 min']],rest:true,sub:'Foam roll and stretch. Get ready for the week.'},
+    };
+    return map[dow];
+  } else {
+    const w = phase2Week(date);
+    const s = w>=3?3:2; // ease into gym too
+    const cmin = Math.min(35,20+(w-1)*5);
+    const map = {
+      1:{title:'Gym · Lower body',items:[['gsquat',`${s+1} × 10`],['lpress',`3 × 12`],['wlunge',`2 × 10 / side`],['hipthrust',`3 × 10`],['lcurl',`2 × 12`]],sub:'~35–40 min · rest 60–90 sec'},
+      2:{title:'Gym · Cardio + abs',items:[['incline',`${cmin} min`],['deadbug','2 × 8 / side'],['bike','2 × 15 / side'],['plank','2 × 30–45 sec']],sub:'Steady pace, not a sprint.'},
+      3:{title:'Gym · Upper body',items:[['lat','3 × 10'],['crow','3 × 10'],['dbpress','3 × 10'],['dbohp',`${s} × 10`],['dbcurl','2 × 12'],['push','2 × 12']],sub:'~35 min · rest 60–90 sec'},
+      4:{title:'Rest day',items:[['walk','optional 20 min']],rest:true,sub:'Walk to class counts.'},
+      5:{title:'Gym · Full body',items:[['gsquat','3 × 10'],['rdl','3 × 10'],['lat','3 × 10'],['pushup','3 × 8'],['plank','3 × 30 sec'],['carry','3 × 30 sec']],sub:'~40 min'},
+      6:{title:'Gym · Cardio',items:[['cardio','30 min']],sub:'Pick whatever machine you like.'},
+      0:{title:'Rest + roll',items:[['roll','10 min']],rest:true,sub:'Stretch, prep meals, sleep early.'},
+    };
+    return map[dow];
+  }
+}
+const fmt = s => parse(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+
+function day(date){ return S.days[date] || (S.days[date]={done:{},water:0,protein:'',cal:'',sleep:'',note:''}); }
+function peekDay(date){ return S.days[date]; }
+function completion(date){
+  const wo = workoutFor(date); if(!wo.items.length) return null;
+  const d = peekDay(date); const n = wo.items.filter(([k])=>d && d.done[k]).length;
+  return {n,total:wo.items.length,rest:!!wo.rest};
+}
+
+// ---------- render today ----------
+const $ = id => document.getElementById(id);
+const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+
+function renderToday(){
+  const d = day(cur), wo = workoutFor(cur), t = todayISO();
+  const rel = cur===t?'Today':cur===addDays(t,-1)?'Yesterday':cur===addDays(t,1)?'Tomorrow':DOW[parse(cur).getDay()];
+  $('dateLabel').textContent = `${rel} · ${parse(cur).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`;
+  const ph = cur<S.settings.start?'':isGym(cur)?`Phase 2 · Gym · Week ${phase2Week(cur)}`:`Phase 1 · Home · Week ${phase1Week(cur)}`;
+  $('phaseLabel').innerHTML = ph?`<span class="pill ${isGym(cur)?'good':''}">${ph}</span>`:'';
+  $('dayTitle').textContent = wo.title;
+  $('daySub').textContent = wo.sub||'';
+
+  // banners
+  let b='';
+  const dow = parse(cur).getDay();
+  if(dow==S.settings.weighDay && cur>=S.settings.start && cur<=S.settings.goalDate){
+    const has = S.weights.find(w=>w.date===cur);
+    b += `<div class="banner"><b>Weigh-in day.</b> ${has?`Logged: ${has.w} lb ✓`:`Weigh in this morning before you eat, then log it on the Progress tab.`}</div>`;
+  }
+  const si = diffDays(S.settings.start,cur);
+  if(si>=0 && si%14===0 && cur<=S.settings.goalDate) b += `<div class="banner"><b>Photo day.</b> Take a front and side photo in the same spot and lighting as last time. It shows face and waist changes better than the scale does.</div>`;
+  if(cur===S.settings.campus) b += `<div class="banner"><b>Gym phase starts today.</b> Go lighter than you think for the first week while you learn the machines.</div>`;
+  $('banners').innerHTML = b;
+
+  // workout
+  const box = $('workout');
+  if(!wo.items.length){ box.innerHTML = `<div class="sub">${wo.sub}</div>`; }
+  else{
+    const c = completion(cur);
+    box.innerHTML = wo.items.map(([k,dose])=>`
+      <div class="ex ${d.done[k]?'done':''}" data-k="${k}">
+        <button class="check" data-act="toggle" aria-label="Mark ${EX[k].n} done">${CHECK}</button>
+        <div class="exbody" data-act="tip">
+          <div class="exname">${EX[k].n}</div>
+          <div class="exdose">${dose}</div>
+          <div class="extip">${EX[k].tip}</div>
+        </div>
+        <button class="how" data-act="tip">how?</button>
+      </div>`).join('') +
+      `<div class="row between" style="margin-top:6px"><span class="sub">${c.n}/${c.total} done</span>${c.n===c.total?'<span class="pill good">Complete ✓</span>':''}</div>
+       <div class="progressbar"><i style="width:${c.n/c.total*100}%"></i></div>`;
+  }
+
+  // water
+  const goal=10;
+  $('water').innerHTML = Array.from({length:goal},(_,i)=>`<button class="drop ${i<d.water?'on':''}" data-w="${i+1}" aria-label="${i+1} glasses">${i+1}</button>`).join('');
+  $('waterLabel').textContent = `${d.water} / ${goal} glasses`;
+  $('protein').value = d.protein; $('cal').value = d.cal; $('sleep').value = d.sleep; $('note').value = d.note;
+  hints();
+}
+function hints(){
+  const d = day(cur);
+  const p = +d.protein||0, c = +d.cal||0;
+  $('proteinHint').textContent = p>=S.settings.prot?'Goal hit ✓':`Goal ${S.settings.prot} g · ${Math.max(0,S.settings.prot-p)} to go`;
+  $('calHint').textContent = c? (c<=S.settings.cal+50?`Target ~${S.settings.cal} ✓`:`Target ~${S.settings.cal}`) : `Target ~${S.settings.cal}`;
+}
+
+$('workout').addEventListener('click',e=>{
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const row = el.closest('.ex'), k=row.dataset.k;
+  if(el.dataset.act==='toggle'){
+    const d=day(cur); d.done[k]=!d.done[k]; save(); renderToday();
+    const c=completion(cur); if(c && c.n===c.total && d.done[k]) toast('Workout complete. Nice work 💪');
+    if(navigator.vibrate) navigator.vibrate(10);
+  } else row.classList.toggle('open');
+});
+$('water').addEventListener('click',e=>{
+  const b=e.target.closest('[data-w]'); if(!b) return;
+  const d=day(cur), n=+b.dataset.w; d.water = d.water===n? n-1 : n; save(); renderToday();
+});
+document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{
+  const f=b.dataset.step, d=day(cur); const v=Math.max(0,(+d[f]||0)+(+b.dataset.d)); d[f]=v; save(); $(f).value=v; hints();
+}));
+['protein','cal','sleep','note'].forEach(f=>$(f).addEventListener('input',e=>{ day(cur)[f]=e.target.value; save(); hints(); }));
+$('prevDay').onclick=()=>{cur=addDays(cur,-1);renderToday();};
+$('nextDay').onclick=()=>{cur=addDays(cur,1);renderToday();};
+
+// ---------- progress ----------
+function latestWeight(){ const w=[...S.weights].sort((a,b)=>a.date<b.date?-1:1); return w.length?w[w.length-1].w:null; }
+function renderProgress(){
+  const t=todayISO(), st=S.settings;
+  const daysLeft = Math.max(0,diffDays(t,st.goalDate));
+  const lw = latestWeight() ?? st.startW;
+  const lost = +(st.startW-lw).toFixed(1);
+  const totalWeeks = diffDays(st.start,st.goalDate)/7;
+  const elapsedWeeks = Math.max(0,diffDays(st.start,t)/7);
+  const expected = +(st.startW - (st.startW-st.goalW)*Math.min(1,elapsedWeeks/totalWeeks)).toFixed(1);
+  $('progSub').textContent = `${st.startW} → ${st.goalW} lb by ${fmt(st.goalDate)}`;
+  $('progStats').innerHTML = `
+    <div><b>${daysLeft}</b><span>days left</span></div>
+    <div><b>${lw}</b><span>current lb</span></div>
+    <div><b>${lost>0?'−'+lost:lost<0?'+'+(-lost):'0'}</b><span>lb so far</span></div>
+    <div><b>${expected}</b><span>on-track today</span></div>`;
+  $('wDate').value = t;
+  drawChart();
+  // table
+  const rows=[...S.weights].sort((a,b)=>a.date<b.date?1:-1);
+  $('wTable').innerHTML = rows.length? rows.map((w,i)=>{
+    const prev=rows[i+1]; const ch=prev?+(w.w-prev.w).toFixed(1):null;
+    return `<tr><td>${fmt(w.date)}</td><td class="r"><b>${w.w}</b> lb</td><td class="r sub">${ch===null?'':ch>0?'+'+ch:ch}</td><td class="r"><button class="del" data-del="${w.date}">remove</button></td></tr>`;
+  }).join('') : '<tr><td class="sub" style="border:0">No weigh-ins yet. Log your first one above.</td></tr>';
+  // week
+  const t0=parse(t); const mon=addDays(t,-((t0.getDay()+6)%7));
+  let full=0, sched=0, dots='';
+  for(let i=0;i<7;i++){
+    const dt=addDays(mon,i), c=completion(dt);
+    let cls='';
+    if(!c||c.rest){ cls='rest'; if(c && c.n===c.total) cls='full'; }
+    else{ sched++; if(c.n===c.total){cls='full';full++;} else if(c.n>0) cls='part'; }
+    dots+=`<div><i class="${cls}"></i>${'MTWTFSS'[i]}</div>`;
+  }
+  $('weekDots').innerHTML=dots;
+  $('weekSummary').textContent=`${full} of ${sched} planned sessions done this week. Dashed boxes are rest days.`;
+}
+$('wTable').addEventListener('click',e=>{const b=e.target.closest('[data-del]'); if(!b) return; S.weights=S.weights.filter(w=>w.date!==b.dataset.del); save(); renderProgress();});
+$('wAdd').onclick=()=>{
+  const date=$('wDate').value, w=parseFloat($('wVal').value);
+  if(!date||!(w>50&&w<500)) return toast('Enter a date and weight');
+  S.weights=S.weights.filter(x=>x.date!==date); S.weights.push({date,w}); save(); $('wVal').value=''; renderProgress(); toast('Weight saved');
+};
+function drawChart(){
+  const svg=$('chart'), W=svg.clientWidth||340, H=220, P={l:34,r:10,t:12,b:24};
+  const st=S.settings, x0=parse(st.start), x1=parse(st.goalDate);
+  const ws=[...S.weights].sort((a,b)=>a.date<b.date?-1:1);
+  const vals=[st.startW,st.goalW,...ws.map(w=>w.w)];
+  const ymin=Math.floor(Math.min(...vals)-2), ymax=Math.ceil(Math.max(...vals)+2);
+  const X=d=>P.l+(parse(d)-x0)/(x1-x0)*(W-P.l-P.r);
+  const Y=v=>P.t+(ymax-v)/(ymax-ymin)*(H-P.t-P.b);
+  const muted=getComputedStyle(document.body).getPropertyValue('--muted'), line=getComputedStyle(document.body).getPropertyValue('--line'), acc=getComputedStyle(document.body).getPropertyValue('--accent');
+  let g=`<svg></svg>`, s='';
+  const step=(ymax-ymin)>12?4:2;
+  for(let v=Math.ceil(ymin/step)*step; v<=ymax; v+=step) s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}"/><text x="${P.l-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="${muted}">${v}</text>`;
+  // month labels
+  const m=new Date(x0.getFullYear(),x0.getMonth()+1,1);
+  while(m<=x1){ const d=iso(m); s+=`<text x="${X(d)}" y="${H-6}" font-size="11" text-anchor="middle" fill="${muted}">${m.toLocaleDateString(undefined,{month:'short'})}</text><line x1="${X(d)}" x2="${X(d)}" y1="${P.t}" y2="${H-P.b}" stroke="${line}" stroke-dasharray="2 4"/>`; m.setMonth(m.getMonth()+1); }
+  s+=`<line x1="${X(st.start)}" y1="${Y(st.startW)}" x2="${X(st.goalDate)}" y2="${Y(st.goalW)}" stroke="${muted}" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+  const t=todayISO(); if(t>=st.start&&t<=st.goalDate) s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${P.t}" y2="${H-P.b}" stroke="${acc}" stroke-opacity=".35"/>`;
+  if(ws.length>1) s+=`<polyline fill="none" stroke="${acc}" stroke-width="2.5" stroke-linejoin="round" points="${ws.map(w=>`${X(w.date)},${Y(w.w)}`).join(' ')}"/>`;
+  ws.forEach(w=>s+=`<circle cx="${X(w.date)}" cy="${Y(w.w)}" r="4" fill="${acc}"/>`);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=s;
+}
+
+// ---------- settings ----------
+const SF={sStart:'start',sCampus:'campus',sGoalDate:'goalDate',sStartW:'startW',sGoalW:'goalW',sCal:'cal',sProt:'prot',sWeighDay:'weighDay'};
+function renderSettings(){ for(const [id,k] of Object.entries(SF)) $(id).value=S.settings[k]; }
+$('sSave').onclick=()=>{
+  for(const [id,k] of Object.entries(SF)){ const v=$(id).value; S.settings[k]= ['startW','goalW','cal','prot','weighDay'].includes(k)?+v:v; }
+  save(); toast('Settings saved');
+};
+$('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`mar15-backup-${todayISO()}.json`; a.click();
+};
+$('importFile').onchange=async e=>{
+  try{ const s=JSON.parse(await e.target.files[0].text()); if(!s.settings) throw 0; S={...DEFAULTS,...s}; save(); toast('Backup restored'); renderSettings(); }
+  catch{ toast('That file isn\'t a valid backup'); }
+};
+
+// ---------- tabs ----------
+function show(tab){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));
+  if(tab==='today') renderToday(); if(tab==='progress') renderProgress(); if(tab==='settings') renderSettings();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1800); }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && document.querySelector('#v-today.on')){ const t=todayISO(); if(cur!==t && !window._navd) cur=t; renderToday(); }});
+$('prevDay').addEventListener('click',()=>window._navd=true); $('nextDay').addEventListener('click',()=>window._navd=true);
+window.addEventListener('resize',()=>{ if(document.querySelector('#v-progress.on')) drawChart(); });
+renderToday();
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
