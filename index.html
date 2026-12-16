@@ -109,6 +109,13 @@ input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(
 .choice{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;background:var(--card);font-size:16px}
 .choice b{display:block;margin-bottom:2px}
 .choice span{color:var(--muted);font-size:14px}
+.photoBox{border:2px dashed var(--line);border-radius:var(--r);padding:18px;text-align:center;display:block;cursor:pointer}
+.photoBox img{max-width:100%;max-height:260px;border-radius:10px;display:block;margin:0 auto}
+.conf{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--line)}
+.aiitem{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.aiitem input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--good)}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;margin:20px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
 .progressbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}
 .progressbar i{display:block;height:100%;background:var(--good);border-radius:9px;transition:width .25s}
 /* trackers */
@@ -329,6 +336,18 @@ nav button.on{color:var(--accent);font-weight:700}
       </select></label>
       <button class="primary" id="sSave">Save settings</button>
     </div>
+    <h2>Photo calorie estimates</h2>
+    <div class="card" style="display:grid;gap:12px">
+      <div class="sub" style="line-height:1.45">To use 📷 Photo in Add food, paste an AI key here. The key stays on this phone, and photos go straight from your phone to the AI company. Nothing goes through me or GitHub.</div>
+      <label>AI provider<select id="aiProv">
+        <option value="gemini">Google Gemini (free tier)</option>
+        <option value="claude">Anthropic Claude (paid, about 1¢ per photo)</option>
+      </select></label>
+      <label>API key<input id="aiKey" type="password" autocomplete="off" placeholder="paste your key"></label>
+      <label>Model<input id="aiModel" autocomplete="off"></label>
+      <div class="row"><button class="primary" id="aiSave" style="flex:1">Save</button><button class="ghost" id="aiTest" style="flex:1">Test key</button></div>
+      <div class="hint" id="aiHelp"></div>
+    </div>
     <h2>Backup</h2>
     <div class="card">
       <div class="sub" style="margin-bottom:10px">Your data stays on this phone and isn't uploaded anywhere. Export a backup now and then.</div>
@@ -357,7 +376,7 @@ nav button.on{color:var(--accent);font-weight:700}
 <script>
 const KEY = 'mar15-tracker-v1';
 const DEFAULTS = {
-  settings:{carb:165,fat:45,start:'2026-12-16',campus:'2027-01-11',push:'2027-02-08',goalDate:'2027-03-15',startW:143,goalW:130,cal:1450,prot:95,weighDay:1},
+  settings:{aiProv:'gemini',aiKey:'',aiModel:'',carb:165,fat:45,start:'2026-12-16',campus:'2027-01-11',push:'2027-02-08',goalDate:'2027-03-15',startW:143,goalW:130,cal:1450,prot:95,weighDay:1},
   days:{}, weights:[]
 };
 let S = load();
@@ -767,7 +786,7 @@ function mealChips(sel){ return `<div class="chips" id="mealChips">${MEALS.map(m
 function openAdd(tab='search', meal){
   sheetState={mode:'add',meal:meal||defaultMeal(),tab};
   openSheet('Add food', `${mealChips(sheetState.meal)}
-    <div class="seg" id="addTabs"><button data-tab="search">Search</button><button data-tab="plate">Plate estimate</button><button data-tab="custom">Custom</button></div>
+    <div class="seg" id="addTabs"><button data-tab="search">Search</button><button data-tab="photo">📷 Photo</button><button data-tab="plate">Plate</button><button data-tab="custom">Custom</button></div>
     <div id="addPane"></div>`);
   showAddTab(tab);
 }
@@ -780,6 +799,8 @@ function showAddTab(tab){
       <div id="fres"></div>`;
     $('fq').addEventListener('input',()=>doSearch($('fq').value));
     doSearch(''); setTimeout(()=>{ const q=$('fq'); if(q) q.focus(); },50); loadFoods();
+  } else if(tab==='photo'){
+    renderPhotoTab(pane);
   } else if(tab==='plate'){
     sheetState.plate=sheetState.plate||{pal:1,cup:1,fist:1,thumb:1};
     pane.innerHTML=`<div class="sub" style="margin-bottom:8px">For your dad's cooking. Look at your plate and count portions using your own hand.</div>
@@ -920,6 +941,102 @@ function snackTimer(){
 }
 $('snackBtn').onclick=openSnack;
 
+
+// ---------- photo AI estimate ----------
+const AI_DEFAULT={gemini:'gemini-3.8-flash',claude:'claude-sonnet-5-5'};
+const AI_HELP={
+  gemini:'Get a free key: go to <b>aistudio.google.com/apikey</b> on any browser, sign in with any Google account, then tap <b>Create API key</b> and copy it. The free tier has daily limits that are far more than you need. On the free tier, Google may use the photos to improve its products.',
+  claude:'Get a key at <b>console.anthropic.com</b> → API Keys. Add about $5 of credit, which covers hundreds of photos.'
+};
+function aiModel(){ return S.settings.aiModel || AI_DEFAULT[S.settings.aiProv||'gemini']; }
+const AI_PROMPT=`You are a registered dietitian estimating nutrition from a photo of a meal for a food log.
+Identify each distinct food on the plate/bowl. Estimate the portion in grams using visual cues (plate ~26 cm, bowl ~15 cm, utensils, hands).
+This is usually HOME-COOKED food: include realistic cooking oil/butter/sauce in the numbers (stir-fries and fried rice typically have 1-2 tsp oil per serving).
+Be realistic, not optimistic: people underestimate. If something is ambiguous, choose the most common preparation.
+Return ONLY JSON, no markdown:
+{"items":[{"name":"short food name","amount":"human portion e.g. 1 cup","grams":number,"kcal":number,"protein_g":number,"carbs_g":number,"fat_g":number}],
+ "confidence":"low"|"medium"|"high","notes":"one short sentence about the biggest uncertainty"}
+If the photo has no food, return {"items":[],"confidence":"low","notes":"No food found"}.`;
+function resizeImage(file, max=1024){
+  return new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>{ const sc=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.82)); URL.revokeObjectURL(img.src); }; img.onerror=rej; img.src=URL.createObjectURL(file); });
+}
+function parseJSON(t){ const m=String(t).match(/\{[\s\S]*\}/); if(!m) throw new Error('The AI did not return a readable estimate.'); return JSON.parse(m[0]); }
+async function callAI(b64, extra){
+  const st=S.settings, key=(st.aiKey||'').trim(), prov=st.aiProv||'gemini', model=aiModel();
+  if(!key) throw new Error('NOKEY');
+  const prompt=AI_PROMPT+(extra?`\nUser note about this meal: ${extra}`:'');
+  let r, j;
+  if(prov==='gemini'){
+    r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})});
+    j=await r.json();
+    if(!r.ok) throw new Error((j.error&&j.error.message)||('Gemini error '+r.status));
+    return parseJSON(((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join(''));
+  } else {
+    r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model,max_tokens:1200,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:prompt}]}]})});
+    j=await r.json();
+    if(!r.ok) throw new Error((j.error&&j.error.message)||('Claude error '+r.status));
+    return parseJSON((j.content||[]).map(c=>c.text||'').join(''));
+  }
+}
+function renderPhotoTab(pane){
+  if(!(S.settings.aiKey||'').trim()){
+    pane.innerHTML=`<div class="card" style="line-height:1.5"><b>One-time setup needed.</b><br>Photo estimates use an AI that needs your own key. It's free with Google Gemini and takes about 2 minutes.
+      <button class="primary" id="goAI" style="width:100%;margin-top:12px">Set it up in Settings</button></div>`;
+    $('goAI').onclick=()=>{ closeSheet(); show('settings'); setTimeout(()=>$('aiKey').scrollIntoView({block:'center'}),100); };
+    return;
+  }
+  pane.innerHTML=`<label class="photoBox" id="phBox"><input type="file" accept="image/*" capture="environment" id="phIn" style="display:none">
+      <div id="phPrev"><div style="font-size:40px">📷</div><b>Take a photo of your plate</b><div class="sub">From above works best. Include the whole plate.</div></div></label>
+    <label style="display:block;margin-top:12px">Anything the photo can't show? <span class="sub">(optional)</span><input id="phNote" placeholder="e.g. cooked in a lot of oil, 2 bowls of rice"></label>
+    <button class="primary" id="phGo" style="width:100%;margin-top:12px" disabled>Estimate calories</button>
+    <div id="phOut"></div>`;
+  $('phIn').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; sheetState.photo=await resizeImage(f); $('phPrev').innerHTML=`<img src="${sheetState.photo}" alt="your meal">`; $('phGo').disabled=false; };
+  $('phGo').onclick=async()=>{
+    const out=$('phOut'); out.innerHTML='<div class="spin"></div><div class="hint" style="text-align:center">Looking at your plate…</div>'; $('phGo').disabled=true;
+    try{
+      const est=await callAI(sheetState.photo.split(',')[1], $('phNote').value.trim());
+      sheetState.est=est; sheetState.mult=1; showEstimate();
+    }catch(err){
+      out.innerHTML= err.message==='NOKEY'?'<div class="hint">Add your key in Settings first.</div>':`<div class="banner"><b>Couldn't get an estimate.</b> ${esc(err.message)}<br><span class="sub">Check your key and model in Settings, or use Search or Plate instead.</span></div>`;
+    } finally { const g=$('phGo'); if(g) g.disabled=false; }
+  };
+}
+function showEstimate(){
+  const est=sheetState.est, out=$('phOut'); if(!out) return;
+  const items=(est.items||[]).map(it=>({...it,on:it.on!==false}));
+  sheetState.est.items=items;
+  if(!items.length){ out.innerHTML=`<div class="banner">No food found in that photo. ${esc(est.notes||'')}</div>`; return; }
+  const m=sheetState.mult;
+  const tot=items.filter(i=>i.on).reduce((a,i)=>({k:a.k+(+i.kcal||0)*m,p:a.p+(+i.protein_g||0)*m,c:a.c+(+i.carbs_g||0)*m,f:a.f+(+i.fat_g||0)*m}),{k:0,p:0,c:0,f:0});
+  out.innerHTML=`<div class="row between" style="margin-top:16px"><h2 style="margin:0">AI estimate</h2><span class="conf">${esc(est.confidence||'medium')} confidence</span></div>
+    ${items.map((it,i)=>`<label class="aiitem"><input type="checkbox" data-ai="${i}" ${it.on?'checked':''}><div style="flex:1"><b>${esc(it.name)}</b><div class="sub" style="font-size:13px">${esc(it.amount||'')}${it.grams?' · ~'+Math.round(it.grams*m)+' g':''} · P ${Math.round((it.protein_g||0)*m)} · C ${Math.round((it.carbs_g||0)*m)} · F ${Math.round((it.fat_g||0)*m)}</div></div><b>${Math.round((+it.kcal||0)*m)}</b></label>`).join('')}
+    <div class="sub" style="margin-top:12px">How much did you eat?</div>
+    <div class="chips" id="multChips" style="margin-top:6px">${[[0.5,'½'],[0.75,'¾'],[1,'All of it'],[1.25,'+¼ more'],[1.5,'1½×']].map(([v,l])=>`<button class="chip ${v===m?'on':''}" data-mult="${v}">${l}</button>`).join('')}</div>
+    <div class="card" style="margin-top:12px"><div class="bigk">${Math.round(tot.k)} cal</div><div class="sub">Protein ${Math.round(tot.p)} g · Carbs ${Math.round(tot.c)} g · Fat ${Math.round(tot.f)} g</div>${est.notes?`<div class="hint">${esc(est.notes)}</div>`:''}</div>
+    <button class="primary" id="aiAdd" style="width:100%;margin-top:12px">Add to ${sheetState.meal}</button>
+    <div class="hint">AI photo estimates are usually within about 20–30%. Untick anything you didn't eat.</div>`;
+  out.querySelectorAll('[data-ai]').forEach(cb=>cb.onchange=()=>{ sheetState.est.items[+cb.dataset.ai].on=cb.checked; showEstimate(); });
+  out.querySelectorAll('[data-mult]').forEach(b=>b.onclick=()=>{ sheetState.mult=+b.dataset.mult; showEstimate(); });
+  $('aiAdd').onclick=()=>{ const on=items.filter(i=>i.on); if(!on.length) return toast('Tick at least one item');
+    on.forEach((it,idx)=>addEntry({meal:sheetState.meal,name:it.name,amt:`📷 ${it.amount||'photo estimate'}${m!==1?' × '+m:''}`,src:'photo',k:(+it.kcal||0)*m,p:(+it.protein_g||0)*m,c:(+it.carbs_g||0)*m,f:(+it.fat_g||0)*m}, true));
+    closeSheet(); toast(`Added ${Math.round(tot.k)} cal to ${sheetState.meal}`); };
+}
+// settings wiring
+function renderAISettings(){ $('aiProv').value=S.settings.aiProv||'gemini'; $('aiKey').value=S.settings.aiKey||''; $('aiModel').value=aiModel(); $('aiHelp').innerHTML=AI_HELP[$('aiProv').value]; }
+$('aiProv').onchange=()=>{ $('aiModel').value=AI_DEFAULT[$('aiProv').value]; $('aiHelp').innerHTML=AI_HELP[$('aiProv').value]; };
+function saveAI(){ S.settings.aiProv=$('aiProv').value; S.settings.aiKey=$('aiKey').value.trim(); S.settings.aiModel=$('aiModel').value.trim()===AI_DEFAULT[S.settings.aiProv]?'':$('aiModel').value.trim(); save(); }
+$('aiSave').onclick=()=>{ saveAI(); toast('AI settings saved'); };
+$('aiTest').onclick=async()=>{
+  saveAI(); toast('Testing…');
+  // tiny 8x8 plain image just to check the key/model work
+  const c=document.createElement('canvas'); c.width=c.height=8; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,8,8);
+  try{ await callAI(c.toDataURL('image/jpeg').split(',')[1]); toast('Key works ✓'); }
+  catch(e){ toast(e.message==='NOKEY'?'Paste a key first':'Key problem: '+e.message.slice(0,80)); }
+};
+
 // ---------- progress ----------
 function latestWeight(){ const w=[...S.weights].sort((a,b)=>a.date<b.date?-1:1); return w.length?w[w.length-1].w:null; }
 function renderProgress(){
@@ -1027,7 +1144,7 @@ $('importFile').onchange=async e=>{
 function show(tab){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));
-  if(tab==='today') renderToday(); if(tab==='progress') renderProgress(); if(tab==='settings') renderSettings();
+  if(tab==='today') renderToday(); if(tab==='progress') renderProgress(); if(tab==='settings'){ renderSettings(); renderAISettings(); }
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
