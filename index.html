@@ -63,6 +63,8 @@ input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(
 .chip{border:1.5px solid var(--line);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--muted);min-height:36px}
 .chip.on{background:var(--good);border-color:var(--good);color:#fff}
 .sug{font-size:13px;color:var(--muted);width:100%}
+.histline{margin-top:8px;font-size:13px;line-height:1.5;padding:8px 10px;border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.histline span{display:block}.histline u{color:var(--muted);font-size:12px}
 .sug.up{color:var(--good);font-weight:700}
 .review{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:4px}
 .review b{display:block;font-size:20px}
@@ -133,6 +135,13 @@ input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(
 .cal .dots i{width:5px;height:5px;border-radius:50%}
 .calbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;min-height:36px}
 .calbtn:active{background:var(--line)}
+.boost{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1.5px dashed #c8553d;font-size:14px;line-height:1.4}
+.runbox{text-align:center;padding:24px 16px;border-radius:20px;background:var(--card);border:2px solid var(--line);transition:background .3s}
+.runbox.run{background:#c8553d;color:#fff;border-color:#c8553d}.runbox.run .sub{color:#fff;opacity:.85}
+.runbox.walk{background:rgba(58,166,160,.16);border-color:#3aa6a0}
+.rphase{font-size:24px;font-weight:800;margin-top:10px}
+.rclock{font-size:76px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;margin:8px 0}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.srow:first-child{border-top:0}
 .tip{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line);line-height:1.4;font-size:15px}
 .tip:first-of-type{border-top:0}
 .tip .ic{flex:none;font-size:18px}
@@ -147,6 +156,11 @@ input,select{font-family:inherit;font-size:16px;color:var(--ink);background:var(
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
 .water{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.water.one{grid-template-columns:1fr}
+.water.one .bottle svg{width:80px;height:150px}
+.fills{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.fills span{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;border:1.5px solid var(--line);color:var(--muted)}
+.fills span.ok{border-color:#3aa6a0;color:#3aa6a0}
 .bottle{border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:center}
 .bottle.full{border-color:#5b9bd5}
 .bottle button.tap{display:block;margin:0 auto;width:100%}
@@ -200,7 +214,17 @@ nav button svg{width:24px;height:24px}
 .chatfood{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px}
 .chatfood .primary,.chatfood .ghost{margin-top:8px;padding:8px 12px;font-size:14px}
 .typing{align-self:flex-start;color:var(--muted);font-size:14px;padding:6px 4px}
-.composer{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;background:var(--bg);padding:8px 0}
+.composer{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;background:var(--bg);padding:8px 16px;max-width:560px;margin:0 auto;border-top:1px solid var(--line);z-index:6}
+#v-coach{padding-bottom:84px}
+.quick{margin:10px 0 4px;padding:10px;border:2px solid var(--accent)}
+.qrow{display:flex;gap:8px;align-items:flex-end}
+.qrow textarea{flex:1;min-width:0;resize:none;overflow:hidden;max-height:120px;border-radius:20px;padding:10px 14px;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.qrow .primary{width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;flex:none}
+.qrow .navbtn{flex:none;height:44px;display:flex;align-items:center;justify-content:center}
+#qOut .msg{max-width:100%;margin-top:10px}
+#qThumb img{height:54px;border-radius:8px;margin-top:8px}
+.applied{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px}
+.applied .ghost{padding:6px 10px;font-size:13px;margin-top:6px}
 .composer textarea{width:100%;resize:none;overflow:hidden;display:block;max-height:120px;border-radius:20px;padding:10px 14px;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .composer .primary{width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;flex:none}
 .composer .navbtn{flex:none;font-size:22px;height:44px;display:flex;align-items:center;justify-content:center}
@@ -210,6 +234,8 @@ nav button.on{color:var(--accent);font-weight:700}
 .view{display:none}.view.on{display:block}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:30}
 .toast.show{opacity:1}
+.toast.act{pointer-events:auto}
+.toast .undo{margin-left:12px;color:var(--bg);font-weight:800;text-decoration:underline;font-size:14px}
 </style>
 </head>
 <body>
@@ -224,6 +250,15 @@ nav button.on{color:var(--accent);font-weight:700}
       </div>
       <button class="navbtn" id="nextDay" aria-label="Next day">›</button>
     </div>
+    <div class="card quick" id="quick">
+      <div class="qrow">
+        <label class="navbtn" aria-label="Attach a photo">📷<input type="file" accept="image/*" id="qImg" style="display:none"></label>
+        <textarea id="qIn" rows="1" placeholder="Log a meal or ask anything…"></textarea>
+        <button class="primary" id="qSend" aria-label="Send">↑</button>
+      </div>
+      <div id="qThumb"></div>
+      <div id="qOut"></div>
+    </div>
     <h1 id="dayTitle"></h1>
     <div class="sub" id="daySub"></div>
     <div id="coach"></div>
@@ -237,6 +272,7 @@ nav button.on{color:var(--accent);font-weight:700}
       <div class="row between"><div><b id="kcalEaten" style="font-size:24px">0</b> <span class="sub" id="kcalOf"></span></div><span class="pill" id="kcalLeft"></span></div>
       <div class="progressbar"><i id="kcalBar"></i></div>
       <div class="macros" id="macros"></div>
+      <div id="protBoost"></div>
       <div id="foodList"></div>
       <div class="row" style="margin-top:12px">
         <button class="primary" id="addFoodBtn" style="flex:1">+ Add food</button>
@@ -247,9 +283,11 @@ nav button.on{color:var(--accent);font-weight:700}
     <h2>Daily habits</h2>
     <div class="card">
       <div class="row between"><b>Water</b><span class="sub" id="waterLabel"></span></div>
-      <div class="water" id="water"></div>
       <div class="progressbar"><i id="waterBar"></i></div>
-      <div class="hint">Tap a bottle to add ¼ (10 oz). Finish both (80 oz, about 2.4 L) each day. If you refill one, keep tapping past full. Water and less salt = less face puffiness.</div>
+      <div class="hint" id="waterPace" style="margin-top:8px"></div>
+      <div class="water" id="water"></div>
+      <div class="row between" style="margin-top:8px"><button class="ghost" id="cupBtn" style="padding:8px 12px">+1 cup (other drink)</button><span class="sub" id="waterExtra"></span></div>
+      <div class="hint">Tap the bottle for ¼ (10 oz, 1¼ cups). Your Owala is 40 oz, or 5 cups. Two fills is the 80 oz (10 cups) goal. You can also tell the coach "I drank half my Owala."</div>
     </div>
     <div class="card stat" style="margin-top:10px">
       <div class="row between"><label for="steps" style="margin:0">Steps</label><span class="sub" id="stepsGoal"></span></div>
@@ -294,6 +332,10 @@ nav button.on{color:var(--accent);font-weight:700}
       <div class="hint"><span style="color:var(--accent)">●</span> your weigh-ins &nbsp; <span style="color:var(--muted)">- - -</span> ~1 lb/week path to goal</div>
     </div>
 
+    <h2>Your plan, adjusted to you</h2>
+    <div class="card" id="adaptCard"></div>
+    <h2>Strength log</h2>
+    <div class="card" id="strengthLog"></div>
     <h2>This week's check-in</h2>
     <div class="card">
       <div id="weekSummary" class="sub"></div>
@@ -331,7 +373,8 @@ nav button.on{color:var(--accent);font-weight:700}
         <li>Equipment: your 5, 10 and 15 lb dumbbells and your yoga mat. Each lift shows a starting weight. Type in what you actually used.</li>
         <li>When you hit 15 lb and it feels easy twice, the app tells you to add reps or slow down the lowering instead, since 15 is your heaviest.</li>
         <li>Weeks 1–2: 2 sets of the main lifts. Week 3 on: 3 sets, plus a short finisher circuit.</li>
-        <li>Walks start at 15–20 min and grow to 30–35 min. Step goal: 6,000 a day.</li>
+        <li>Walks start at 15–20 min and grow to 30–35 min. Step goal: 6,000 a day (if you're averaging much less, the app starts you at your average + 1,000 and builds up).</li>
+        <li><b>Walk-run intervals:</b> tap <b>Swap</b> on any walk or cardio day. Level 1 is 6 × (30 sec slow jog + 90 sec walk). After each run, rate it: too hard drops a level, hard but doable repeats it once then goes up, and easy goes up. The built-in timer beeps and talks you through each switch.</li>
         <li>Rest 1–2 min between sets. If you're too out of breath to talk, slow down.</li>
       </ul></div></details>
     <details><summary>Phase 2 · Campus gym (back on campus → Feb 7)</summary><div class="dbody">
@@ -362,7 +405,7 @@ nav button.on{color:var(--accent);font-weight:700}
       </ul></div></details>
     <details><summary>Face-specific</summary><div class="dbody">
       <ul>
-        <li>Finish your Owala and your Stanley every day (80 oz, about 2.4 L) and eat less salt. You'll usually see less puffiness within a few days.</li>
+        <li>Drink 2 full Owalas a day (80 oz, about 10 cups or 2.4 L) and eat less salt. You'll usually see less puffiness within a few days.</li>
         <li>Sleep 7–8 hours. Short sleep shows up as puffiness.</li>
         <li>Facial exercises and gadgets don't burn fat. Losing overall fat is what changes your face shape.</li>
       </ul></div></details>
@@ -372,12 +415,12 @@ nav button.on{color:var(--accent);font-weight:700}
   <!-- SETTINGS -->
   <section class="view" id="v-coach">
     <div class="row between" style="margin-top:6px"><h1 style="margin:0">Coach</h1><button class="ghost" id="chatClear" style="padding:8px 12px">New chat</button></div>
-    <div class="sub" style="margin-top:4px">Ask anything: what to eat, how to do an exercise, why the scale went up. It can see today's log and your last week. Tell it what you ate and it can log it for you.</div>
+    <div class="sub" style="margin-top:4px">Ask me anything, or tell me what you ate, drank or lifted and I'll log it for you. Every log can be undone.</div>
     <div id="chatLog"></div>
     <div class="chips" id="chatChips"></div>
     <div class="composer">
       <label class="navbtn" id="chatCam" aria-label="Attach a photo">📷<input type="file" accept="image/*" id="chatImg" style="display:none"></label>
-      <div style="flex:1;min-width:0"><div id="chatThumb"></div><textarea id="chatIn" rows="1" placeholder="Message your coach…"></textarea></div>
+      <div style="flex:1;min-width:0"><div id="chatThumb"></div><textarea id="chatIn" rows="1" placeholder="Ask anything or log something…"></textarea></div>
       <button class="primary" id="chatSend" aria-label="Send">↑</button>
     </div>
   </section>
@@ -418,6 +461,12 @@ nav button.on{color:var(--accent);font-weight:700}
       <div class="row"><button class="primary" id="aiSave" style="flex:1">Save</button><button class="ghost" id="aiTest" style="flex:1">Test key</button></div>
       <div class="hint" id="aiHelp"></div>
     </div>
+    <h2>Water bottles</h2>
+    <div class="card" style="display:grid;gap:10px">
+      <div class="sub">Show these on the Today screen:</div>
+      <label class="row" style="gap:10px"><input type="checkbox" id="useOwala" style="width:auto"> Owala (40 oz)</label>
+      <label class="row" style="gap:10px"><input type="checkbox" id="useStanley" style="width:auto"> Stanley (40 oz)</label>
+    </div>
     <h2>Steps from the Health app</h2>
     <div class="card" style="line-height:1.5">
       <div class="sub">Web apps can't read the Health app directly. Instead, an iPhone Shortcut sends your step count to this app a few times a day. You set it up once, then it runs by itself.</div>
@@ -444,7 +493,7 @@ nav button.on{color:var(--accent);font-weight:700}
         <label class="ghost" style="display:inline-flex;align-items:center">Import backup<input id="importFile" type="file" accept=".json,application/json" style="display:none"></label>
       </div>
     </div>
-    <div class="hint" style="margin-top:14px">App version 11 · Coach chat + faster AI</div>
+    <div class="hint" style="margin-top:14px">App version 12 · run intervals, lift history, chat logging</div>
     <h2>Install on your phone</h2>
     <div class="card sub" style="line-height:1.5">On iPhone, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b>. It opens full-screen and works offline.</div>
   </section>
@@ -466,7 +515,7 @@ nav button.on{color:var(--accent);font-weight:700}
 <script>
 const KEY = 'mar15-tracker-v1';
 const DEFAULTS = {
-  settings:{aiProv:'gemini',aiKey:'',aiModel:'',carb:165,fat:45,start:'2026-12-16',campus:'2027-01-11',push:'2027-02-08',goalDate:'2027-03-15',startW:143,goalW:130,cal:1450,prot:95,weighDay:1},
+  settings:{bottlesUsed:['owala'],runDays:[],aiProv:'gemini',aiKey:'',aiModel:'',carb:165,fat:45,start:'2026-12-16',campus:'2027-01-11',push:'2027-02-08',goalDate:'2027-03-15',startW:143,goalW:130,cal:1450,prot:95,weighDay:1},
   days:{}, weights:[]
 };
 let S = load();
@@ -485,6 +534,7 @@ const diffDays = (a,b) => Math.round((parse(b)-parse(a))/864e5);
 const todayISO = () => iso(new Date());
 const DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 let cur = todayISO(); let lastToday = cur;
+if(!S.settings.migRun19){ S.swaps=S.swaps||{}; if(!S.swaps['2026-12-19']) S.swaps['2026-12-19']='run'; S.settings.migRun19=true; save(); }
 function rollToday(){ const t=todayISO(); if(t!==lastToday){ if(cur===lastToday) cur=t; lastToday=t; return true; } return false; }
 
 // ---------- plan ----------
@@ -510,6 +560,7 @@ const EX = {
   bike:{n:'Bicycle crunches',tip:'On your back, bring your opposite elbow toward your opposite knee while the other leg straightens. Don\'t yank on your neck. Slow and controlled beats fast.'},
   deadbug:{n:'Dead bug',tip:'On your back, arms up, knees at 90°. Slowly lower your opposite arm and leg while pressing your lower back into the floor.'},
   roll:{n:'Mat stretch cooldown',tip:'On your yoga mat, hold each stretch for 30–45 sec and breathe slowly: child\'s pose, cat-cow (round then arch your back, 8 times), seated hamstring stretch (each leg), knee-to-chest (each leg), kneeling hip-flexor stretch (each side). It should feel like a gentle pull, never sharp pain.'},
+  runint:{n:'Walk-run intervals',tip:'Jog SLOWLY, about as fast as a brisk walk, at a pace where you could still say short sentences. Then walk to recover. The walk breaks are part of the plan, not a failure. Land softly under your hips with short steps. If you get a side stitch, walk and breathe out hard. Tap <b>Start timer</b> and it beeps and tells you when to switch.'},
   walk:{n:'Brisk walk',tip:'Walk at a pace where you can talk but not sing. Outside, around the house, or a walking video on YouTube all count.'},
   homefin:{n:'Finisher circuit',tip:'30 sec fast bodyweight squats, 30 sec marching high knees, then 30 sec rest. That\'s 1 round. Push the pace. It should feel hard by the last round.'},
   // ---- gym ----
@@ -567,9 +618,44 @@ function phase3Week(date){ return Math.floor(Math.max(0,diffDays(S.settings.push
 function isGym(date){ return date >= S.settings.campus; }
 function phaseOf(date){ const st=S.settings; return date<st.start?0:date<st.campus?1:date<st.push?2:3; }
 const STEP_GOAL=[0,6000,8000,10000];
+// personal step goal: the phase goal, unless her recent average is far below it. Then avg + 1,000 so it's reachable and keeps growing.
+function stepGoalFor(date){
+  const base=STEP_GOAL[phaseOf(date)]||6000, v=[];
+  for(let i=1;i<=7;i++){ const D=S.days[addDays(date,-i)]; if(D&&+D.steps>0) v.push(+D.steps); }
+  if(v.length<3) return base;
+  const avg=v.reduce((a,b)=>a+b,0)/v.length;
+  return avg < base-1500 ? Math.max(4000,Math.round((avg+1000)/500)*500) : base;
+}
 const EFFORT='Stop each set with about 2–3 reps left in the tank';
 
+// Beginner walk-run levels (Couch-to-5K style, gentler start). Each run is rated, and the next level is picked from those ratings.
+const RUN_LEVELS=[{run:30,walk:90,n:6},{run:45,walk:90,n:6},{run:60,walk:90,n:6},{run:60,walk:60,n:8},{run:90,walk:60,n:7},{run:120,walk:60,n:6},{run:180,walk:90,n:5},{run:240,walk:60,n:5},{run:300,walk:60,n:4},{run:480,walk:60,n:3}];
+function runLevelAt(date){
+  let L=0, prevRight=null;
+  for(const dt of Object.keys(S.days).filter(x=>x<date).sort()){ const r=S.days[dt].run; if(!r||!r.rating) continue;
+    const lv=r.level??L;
+    if(r.rating==='hard') L=Math.max(0,lv-1);
+    else if(r.rating==='easy') L=Math.min(RUN_LEVELS.length-1,lv+1);
+    else L = (prevRight===lv) ? Math.min(RUN_LEVELS.length-1,lv+1) : lv;
+    prevRight = r.rating==='right' ? lv : null;
+  }
+  return L;
+}
+const secTxt=s=>s<60?`${s} sec`:s%60?`${Math.floor(s/60)}:${pad(s%60)} min`:`${s/60} min`;
+function runDose(L){ const R=RUN_LEVELS[L]; return `Level ${L+1} · 5 min walk · ${R.n} × (${secTxt(R.run)} jog + ${secTxt(R.walk)} walk) · 5 min walk`; }
+function runSegments(L){ const R=RUN_LEVELS[L], seg=[{kind:'walk',lab:'Warm-up walk',s:300}];
+  for(let i=1;i<=R.n;i++){ seg.push({kind:'run',lab:`Jog ${i} of ${R.n}`,s:R.run}); seg.push({kind:'walk',lab:i<R.n?`Walk (next jog: ${i+1}/${R.n})`:'Walk',s:R.walk}); }
+  seg.push({kind:'walk',lab:'Cool-down walk',s:300}); return seg; }
+const CARDIO_KEYS=['walk','incline','cardio'];
+function isRunDay(date){ const sw=(S.swaps||{})[date]; if(sw) return sw==='run'; return (S.settings.runDays||[]).includes(parse(date).getDay()); }
 function workoutFor(date){
+  const w=baseWorkout(date);
+  if(!w.items.some(([k])=>CARDIO_KEYS.includes(k)) || w.rest) return w;
+  if(!isRunDay(date)) return w;
+  const L=runLevelAt(date), R=RUN_LEVELS[L], mins=10+Math.round(R.n*(R.run+R.walk)/60);
+  return {...w,title:(isGym(date)?'Gym · ':'')+'Walk-run intervals',sub:`~${mins} min · jog slowly, walk to recover. Stamina builds fast with this.`,items:w.items.map(it=>CARDIO_KEYS.includes(it[0])?['runint',runDose(L)]:it),runSwap:true};
+}
+function baseWorkout(date){
   const dow = parse(date).getDay();
   if(date < S.settings.start) return {title:'Before plan start',items:[],rest:true,sub:'Your plan starts '+fmt(S.settings.start)+'.'};
   if(date > S.settings.goalDate) return {title:'Goal date passed 🎉',items:[],rest:true,sub:'Keep the habits going. Update the goal date in Settings if you want to continue.'};
@@ -625,10 +711,15 @@ const fmt = s => parse(s).toLocaleDateString(undefined,{month:'short',day:'numer
 function day(date){ const d = S.days[date] || (S.days[date]={done:{},water:0,protein:'',cal:'',sleep:'',note:''}); d.lift=d.lift||{}; d.food=d.food||[]; d.snacks=d.snacks||[]; return d; }
 const BOTTLES=[{id:'owala',n:'Owala',oz:40,col:'#3aa6a0'},{id:'stanley',n:'Stanley',oz:40,col:'#5b9bd5'}];
 const WATER_GOAL=80;
-function waterOz(d){ if(!d) return 0; if(d.bottles) return BOTTLES.reduce((a,b)=>a+(d.bottles[b.id]||0)*b.oz/4,0); return Math.round((d.water||0)*8.45); }
+function waterOz(d){ if(!d) return 0; const extra=+d.waterExtra||0; if(d.bottles) return BOTTLES.reduce((a,b)=>a+(d.bottles[b.id]||0)*b.oz/4,0)+extra; return Math.round((d.water||0)*8.45)+extra; }
+const CUP=8;
+function cupsTxt(oz){ const q=Math.round(oz/CUP*4)/4, w=Math.floor(q), f=q-w; const fr=f===.25?'¼':f===.5?'½':f===.75?'¾':''; return (w||!fr?w:'')+fr; }
+function bottlesUsed(d){ const u=S.settings.bottlesUsed||['owala']; return BOTTLES.filter(b=>u.includes(b.id) || (d&&d.bottles&&(d.bottles[b.id]||0)>0)); }
+// where she "should" be by now: linear from 8am (0) to 8pm (goal)
+function paceFrac(){ const n=new Date(), h=n.getHours()+n.getMinutes()/60; return Math.max(0,Math.min(1,(h-8)/12)); }
 function addWater(d,quarters,which){
   if(!d.bottles){ d.bottles={owala:0,stanley:0}; if(d.water>0) d.bottles.owala=Math.min(12,Math.round(d.water*8.45/10)); }
-  if(!which){ which=(BOTTLES.find(b=>(d.bottles[b.id]||0)<4)||BOTTLES[0]).id; }
+  if(!which){ const used=bottlesUsed(d); which=(used.find(b=>(d.bottles[b.id]||0)<4)||used[0]||BOTTLES[0]).id; }
   d.bottles[which]=Math.max(0,Math.min(12,(d.bottles[which]||0)+quarters)); d.water=0;
 }
 function bottleSVG(b,q){
@@ -694,27 +785,27 @@ function renderToday(){
           <div class="exname">${EX[k].n}</div>
           <div class="exdose">${dose}</div>
           <div class="extip">${EX[k].tip}${pics(k)}</div>
-          ${EX[k].inc && (isGym(cur) || EX[k].max) ? loadRow(k,d) : ''}${repsRow(k,dose,d)}
+          ${EX[k].inc && (isGym(cur) || EX[k].max) ? loadRow(k,d) : ''}${repsRow(k,dose,d)}${k==='runint'?runRow(d):''}
         </div>
         <button class="how" data-act="tip">${IMG[k]?'show me':'how?'}</button>
       </div>`).join('') +
       `<div class="row between" style="margin-top:6px"><span class="sub">${c.n}/${c.total} done</span>${c.n===c.total?'<span class="pill good">Complete ✓</span>':''}</div>
        <div class="progressbar"><i style="width:${c.n/c.total*100}%"></i></div>`;
   }
+  const base=baseWorkout(cur), canSwap=!base.rest && base.items.some(([k])=>CARDIO_KEYS.includes(k));
+  if(canSwap) box.insertAdjacentHTML('beforeend', wo.runSwap
+    ? `<button class="ghost" id="swapRun" style="width:100%;margin-top:10px">↩ Switch back to the ${EX[base.items.find(([k])=>CARDIO_KEYS.includes(k))[0]].n.toLowerCase()}</button>`
+    : `<button class="ghost" id="swapRun" style="width:100%;margin-top:10px">🏃 Swap for walk-run intervals (level ${runLevelAt(cur)+1})</button>`);
+  if($('swapRun')) $('swapRun').onclick=()=>{ S.swaps=S.swaps||{}; S.swaps[cur]=wo.runSwap?'walk':'run'; save(); renderToday(); toast(wo.runSwap?'Back to the walk':'Swapped to walk-run intervals 🏃'); };
+  maybeRunDaysOffer(box);
 
   // water
-  const bq=d.bottles||{}; const oz=waterOz(d);
-  $('water').innerHTML = BOTTLES.map(b=>{ const q=bq[b.id]||0, boz=q*b.oz/4, refills=Math.floor(q/4);
-    return `<div class="bottle ${q>=4?'full':''}"><button class="tap" data-bottle="${b.id}" data-q="1" aria-label="Add a quarter ${b.n}">${bottleSVG(b,q>=4&&q%4===0?4:q%4|| (q?4:0))}</button>
-      <div class="bn">${b.n}</div><div class="oz">${q>4?`${boz} oz · refilled ✓`:`${boz} / ${b.oz} oz${q===4?' ✓':''}`}</div>
-      <div class="ctl"><button data-bottle="${b.id}" data-q="-1" aria-label="Remove a quarter">−¼</button><button data-bottle="${b.id}" data-q="4" aria-label="Mark full">${q>=4?'+refill':'Full'}</button></div></div>`; }).join('');
-  $('waterLabel').textContent = `${oz} / ${WATER_GOAL} oz${oz>=WATER_GOAL?' ✓':''}`;
-  $('waterBar').style.width=Math.min(100,oz/WATER_GOAL*100)+'%'; $('waterBar').style.background='#5b9bd5';
+  renderWater(d);
   $('steps').value = d.steps??'';
   $('stepsSrc').textContent = d.stepsSrc==='health' ? `From the Health app · updated ${fmtT(d.stepsAt||'00:00')}` : '';
   $('sleep').value = d.sleep??''; $('note').value = d.note??'';
   renderFood();
-  hints(); renderCoach();
+  hints(); renderCoach(); renderQuick();
 }
 function parseDose(dose){
   if(/sec|min|round/i.test(dose)) return null;
@@ -725,16 +816,39 @@ const hasReps=L=>L && Array.isArray(L.reps) && L.reps.some(r=>r!==''&&r!=null);
 function hitTop(L){ return hasReps(L) && L.sets && L.top && L.reps.slice(0,L.sets).filter(r=>r!==''&&r!=null).length>=L.sets && L.reps.slice(0,L.sets).every(r=>+r>=L.top); }
 function repsRow(k,dose,d){
   const pd=parseDose(dose); if(!pd) return '';
-  const L=d.lift[k]||{}, reps=L.reps||[], prev=liftHist(k,cur).find(h=>hasReps(h));
+  const L=d.lift[k]||{}, reps=L.reps||[];
   const boxes=Array.from({length:pd.sets},(_,i)=>`<input class="rep" data-k="${k}" data-i="${i}" data-sets="${pd.sets}" data-top="${pd.top}" type="number" inputmode="numeric" min="0" placeholder="${pd.top}" value="${reps[i]??''}" aria-label="Set ${i+1} reps">`).join('');
-  return `<div class="repsrow"><span class="sub">Reps</span>${boxes}</div>${prev?`<div class="sug">Last time: ${prev.reps.filter(r=>r!==''&&r!=null).join(', ')}${prev.wt!==''&&prev.wt!=null&&+prev.wt>0?` @ ${prev.wt} lb`:''}</div>`:''}`;
+  return `<div class="repsrow"><span class="sub">Reps</span>${boxes}</div>${histLine(k)}`;
 }
-function liftHist(k,before){
-  return Object.keys(S.days).filter(dt=>dt<before && S.days[dt].lift && S.days[dt].lift[k] && ((S.days[dt].lift[k].wt!=='' && S.days[dt].lift[k].wt!=null) || hasReps(S.days[dt].lift[k])))
-    .sort().reverse().map(dt=>({date:dt,...S.days[dt].lift[k]}));
+// home and gym versions of the same lift share history
+const LIFT_FAM={gsquat:['gsquatH'],gsquatH:['gsquat'],rdl:['rdlH'],rdlH:['rdl'],dbohp:['ohpH'],ohpH:['dbohp'],dbcurl:['curlH'],curlH:['dbcurl'],hipthrust:['hthrustH'],hthrustH:['hipthrust'],pushup:['incpush'],incpush:['pushup']};
+function liftHist(k,before,fam){
+  const keys=fam?[k,...(LIFT_FAM[k]||[])]:[k], out=[];
+  for(const dt of Object.keys(S.days)) if(dt<before && S.days[dt].lift) for(const kk of keys){ const L=S.days[dt].lift[kk];
+    if(L && ((L.wt!=='' && L.wt!=null) || hasReps(L))) out.push({date:dt,key:kk,...L}); }
+  return out.sort((a,b)=>a.date<b.date?1:-1);
 }
+function sessTxt(h){ const r=hasReps(h)?h.reps.filter(x=>x!==''&&x!=null):[]; const w=h.wt!==''&&h.wt!=null?(+h.wt?`${h.wt} lb`:'bodyweight'):''; return [w,r.length?`× ${r.join(', ')}`:''].filter(Boolean).join(' ')+(h.easy?' (easy)':''); }
+function whenTxt(dt){ const n=diffDays(dt,cur); return n===7?`Last ${DOW[parse(dt).getDay()].slice(0,3)}`:n<7?DOW[parse(dt).getDay()].slice(0,3):fmt(dt); }
+function histLine(k){
+  const h=liftHist(k,cur,true).slice(0,2); if(!h.length) return '';
+  return `<div class="histline" data-act="hist">📒 ${h.map(x=>`<span><b>${whenTxt(x.date)}</b> ${fmt(x.date)}: ${esc(sessTxt(x))}</span>`).join('')}<u>all history</u></div>`;
+}
+function openLiftHist(k){
+  const h=liftHist(k,'9999',true), name=EX[k].n;
+  const wts=[...h].reverse().filter(x=>x.wt!==''&&x.wt!=null);
+  const best=h.reduce((b,x)=>{ const top=Math.max(0,...(x.reps||[]).map(Number).filter(n=>n>0)); const sc=(+x.wt||0)*100+top; return sc>b.sc?{sc,x,top}:b; },{sc:-1});
+  let chart='';
+  if(wts.length>1){ const W=320,H=120,P=24, ys=wts.map(x=>+x.wt), mn=Math.min(...ys)-2, mx=Math.max(...ys)+2;
+    const X=i=>P+i*(W-2*P)/(wts.length-1), Y=v=>H-P-(v-mn)/(mx-mn||1)*(H-2*P);
+    chart=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:8px"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${wts.map((x,i)=>`${X(i)},${Y(+x.wt)}`).join(' ')}"/>${wts.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(+x.wt)}" r="4" fill="var(--accent)"/><text x="${X(i)}" y="${Y(+x.wt)-8}" font-size="11" text-anchor="middle" fill="var(--muted)">${x.wt}</text>`).join('')}</svg>`; }
+  openSheet(name,`<div class="sub">${h.length} session${h.length===1?'':'s'} logged${best.x?` · best: <b>${esc(sessTxt(best.x))}</b>`:''}</div>${chart}
+    ${h.length?`<table style="margin-top:10px"><tr><th style="text-align:left">Date</th><th style="text-align:left">Weight × reps</th></tr>${h.map(x=>`<tr><td>${DOW[parse(x.date).getDay()].slice(0,3)} ${fmt(x.date)}</td><td>${esc(sessTxt(x))}${x.key!==k?' <span class="sub">('+(x.key.endsWith('H')?'home':'gym')+')</span>':''}</td></tr>`).join('')}</table>`:'<div class="hint">Nothing logged yet. Type the weight and reps under the exercise and it shows up here.</div>'}
+    <div class="hint" style="margin-top:12px">${suggestionFor(k).t}</div>`);
+}
+function suggestionFor(k){ return suggestion(k); }
 function suggestion(k){
-  const h=liftHist(k,cur), inc=EX[k].inc, mx=isGym(cur)?null:EX[k].max;
+  const h=liftHist(k,cur), inc=EX[k].inc||5, mx=isGym(cur)?null:EX[k].max;
   if(!h.length) return EX[k].start!=null && !isGym(cur) ? {t: EX[k].start?`Start with ${EX[k].start} lb. The last 2 reps should feel hard.`:'Start with bodyweight (type 0). Add 5s once it feels easy.',up:false,next:EX[k].start||''} : {t:'First time: pick a weight where the last 2 reps feel hard.',up:false};
   const a=h[0], b=h[1];
   if(hitTop(a) && a.wt!=='' && a.wt!=null){
@@ -749,10 +863,71 @@ function suggestion(k){
   return {t: a.wt!==''&&a.wt!=null ? `Last time: ${a.wt} lb. Match it, or get 1 more rep.` : 'Type the weight you used.',up:false};
 }
 function loadRow(k,d){
-  const L=d.lift[k]||{}, sg=suggestion(k);
-  return `<div class="load"><input class="wt" data-k="${k}" type="number" inputmode="decimal" step="2.5" placeholder="${sg.next||'lb'}" value="${L.wt??''}"><span class="sub">lb</span>
+  const L=d.lift[k]||{}, sg=suggestion(k), lastW=(liftHist(k,cur).find(x=>x.wt!==''&&x.wt!=null)||{}).wt;
+  return `<div class="load"><input class="wt" data-k="${k}" type="number" inputmode="decimal" step="2.5" placeholder="${sg.next||lastW||'lb'}" value="${L.wt??''}"><span class="sub">lb</span>
     <button class="chip ${L.easy?'on':''}" data-act="easy">Felt easy</button>
     <span class="sug ${sg.up?'up':''}">${sg.t}</span></div>`;
+}
+
+function runRow(d){
+  const r=d.run||{}, L=runLevelAt(cur);
+  return `<div class="load"><button class="primary" data-act="runtimer" style="padding:8px 14px">▶ Start timer</button></div>
+    <div class="sub" style="margin-top:8px">How did it feel? This picks your next level.</div>
+    <div class="chips" style="margin-top:6px">${[['hard','😮‍💨 Too hard'],['right','👍 Hard but doable'],['easy','😎 Easy']].map(([v,l])=>`<button class="chip ${r.rating===v?'on':''}" data-act="runrate" data-v="${v}">${l}</button>`).join('')}</div>
+    ${r.rating?`<div class="sug up">${r.rating==='hard'?'Next run drops a level. Totally normal, stamina builds in steps.':r.rating==='easy'?'Next run goes up a level ↑':'Do this level one more time, then it goes up ↑'}</div>`:''}`;
+}
+function maybeRunDaysOffer(box){
+  const st=S.settings; if((st.runDays||[]).length || st.runOfferDone) return;
+  const rated=Object.keys(S.days).filter(k=>S.days[k].run&&S.days[k].run.rating&&S.days[k].run.rating!=='hard');
+  if(!rated.length || cur!==todayISO()) return;
+  box.insertAdjacentHTML('beforeend',`<div class="boost" style="border-color:var(--good)"><b>You did a run 🎉 Make it a regular thing?</b> Swapping walk days for walk-run intervals builds stamina faster and burns more.
+    <div class="chips" style="margin-top:8px"><button class="chip" data-rd="6">Saturdays</button><button class="chip" data-rd="2,6">Tue + Sat</button><button class="chip" data-rd="">Not yet</button></div></div>`);
+  box.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{ st.runDays=b.dataset.rd?b.dataset.rd.split(',').map(Number):[]; st.runOfferDone=true; save(); renderToday(); toast(st.runDays.length?'Run days set. You can still swap any day.':'OK. Swap any walk day whenever you want.'); });
+}
+let RT=null;
+function beep(freq=880,dur=0.18,n=1){ try{ const a=RT&&RT.ac; if(!a) return; for(let i=0;i<n;i++){ const o=a.createOscillator(), g=a.createGain(); o.frequency.value=freq; o.connect(g); g.connect(a.destination); const t0=a.currentTime+i*(dur+0.08); g.gain.setValueAtTime(0.25,t0); g.gain.exponentialRampToValueAtTime(0.001,t0+dur); o.start(t0); o.stop(t0+dur); } }catch(e){} }
+function say(t){ try{ if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.rate=1.05; speechSynthesis.speak(u); } }catch(e){} }
+function openRunTimer(){
+  const L=runLevelAt(cur), seg=runSegments(L), total=seg.reduce((a,x)=>a+x.s,0), date=cur;
+  RT={seg,total,start:null,paused:0,pauseAt:null,idx:-1,date,L,ac:null,wake:null};
+  sheetState={mode:'run'};
+  openSheet('Walk-run timer',`<div class="runbox" id="rBox"><div class="sub">Level ${L+1} · ${Math.round(total/60)} min total</div>
+    <div class="rphase" id="rPhase">Ready?</div><div class="rclock" id="rClock">${secTxt(seg[0].s)}</div><div class="sub" id="rNext">Starts with a 5 min warm-up walk.</div>
+    <div class="progressbar" style="margin-top:16px"><i id="rBar" style="width:0"></i></div><div class="sub" id="rLeft" style="margin-top:6px"></div></div>
+    <button class="primary" id="rGo" style="width:100%;margin-top:16px;font-size:18px;padding:16px">Start</button>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="rSkip" style="flex:1">Skip ahead ⏭</button><button class="ghost" id="rEnd" style="flex:1">End</button></div>
+    <div class="hint">Keep this screen open. It beeps and talks at each switch (turn your ringer on). If your phone locks, it catches up when you come back.</div>`);
+  $('rGo').onclick=()=>{
+    if(!RT.start){ try{ RT.ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} RT.start=Date.now(); say('Warm up. Walk at an easy pace.'); beep(660,.2,1);
+      if(navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>RT.wake=w).catch(()=>{}); sheetState.tick=setInterval(runTick,250); $('rGo').textContent='Pause'; return; }
+    if(RT.pauseAt){ RT.paused+=Date.now()-RT.pauseAt; RT.pauseAt=null; $('rGo').textContent='Pause'; } else { RT.pauseAt=Date.now(); $('rGo').textContent='Resume'; }
+  };
+  $('rSkip').onclick=()=>{ if(!RT.start) return; const el=runElapsed(); let acc=0; for(const x of RT.seg){ acc+=x.s; if(acc>el){ RT.paused-= (acc-el)*1000; break; } } runTick(); };
+  $('rEnd').onclick=()=>finishRun(runElapsed()>=RT.total-1);
+}
+function runElapsed(){ if(!RT||!RT.start) return 0; return Math.max(0,((RT.pauseAt||Date.now())-RT.start-RT.paused)/1000); }
+function runTick(){
+  if(!RT||!$('rClock')) return;
+  const el=runElapsed(); if(el>=RT.total){ finishRun(true); return; }
+  let acc=0, i=0; for(;i<RT.seg.length;i++){ if(el<acc+RT.seg[i].s) break; acc+=RT.seg[i].s; }
+  const sg=RT.seg[i], left=Math.ceil(acc+sg.s-el);
+  if(i!==RT.idx){ if(RT.idx>=0){ beep(sg.kind==='run'?990:620,.18,sg.kind==='run'?2:1); if(navigator.vibrate) navigator.vibrate(sg.kind==='run'?[200,100,200]:300);
+      say(sg.kind==='run'?'Jog now. Nice and slow.':sg.lab.startsWith('Cool')?'Last one. Cool down walk. You did it.':'Walk. Catch your breath.'); }
+    RT.idx=i; $('rBox').className='runbox '+sg.kind; }
+  if(left<=3 && left>0 && left!==RT.lastLeft && i<RT.seg.length-1){ RT.lastLeft=left; beep(440,.08,1); }
+  $('rPhase').textContent=sg.lab; $('rClock').textContent=`${Math.floor(left/60)}:${pad(left%60)}`;
+  const nx=RT.seg[i+1]; $('rNext').textContent=nx?`Next: ${nx.kind==='run'?'jog':'walk'} ${secTxt(nx.s)}`:'Almost done';
+  $('rBar').style.width=(el/RT.total*100)+'%'; const tl=Math.ceil(RT.total-el); $('rLeft').textContent=`${Math.floor(tl/60)}:${pad(tl%60)} left`+(RT.pauseAt?' · paused':'');
+}
+function finishRun(full){
+  if(!RT) return; clearInterval(sheetState.tick); try{ RT.wake&&RT.wake.release(); }catch(e){}
+  const d=day(RT.date), mins=Math.round(runElapsed()/60), L=RT.L;
+  if(full||mins>=8){ d.done.runint=true; d.run={...(d.run||{}),level:L,mins}; save(); say('Workout complete. Great job.'); }
+  RT=null;
+  $('sheetBody').innerHTML=`<div style="text-align:center;padding-top:20px"><div style="font-size:52px">🏃‍♀️</div><h1>${full?'Run complete!':mins>=8?`${mins} minutes done`:'Stopped early'}</h1>
+    <div class="sub" style="margin:6px 0 16px">${full||mins>=8?'That counts. How did it feel? This picks your next level.':'No stress. Even a few minutes builds stamina.'}</div>
+    <div style="display:grid;gap:10px">${[['hard','😮‍💨 Too hard','Next time drops a level'],['right','👍 Hard but doable','Repeat once, then level up'],['easy','😎 Easy','Level up next time']].map(([v,l,h])=>`<button class="choice" data-rr="${v}"><b>${l}</b><span>${h}</span></button>`).join('')}</div></div>`;
+  $('sheetBody').querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{ d.run={...(d.run||{}),level:L,rating:b.dataset.rr}; save(); closeSheet(); renderToday(); toast('Saved. Next level picked ✓'); });
 }
 // ---------- coach: nags + motivation ----------
 const QUOTES = [
@@ -773,7 +948,7 @@ const QUOTES = [
   "Think how good it'll feel to say you did it.",
   "Consistency beats intensity. Showing up beats being perfect.",
   "Eat the protein. Drink the water. Do the workout. Then repeat.",
-  "One more sip from the Stanley. One more set. One more day.",
+  "One more sip from the Owala. One more set. One more day.",
   "The scale is just data. The habit is what matters.",
   "Six weeks from now you'll wish you'd started today. Good thing you did.",
   "Bad days still count if you show up for them.",
@@ -810,8 +985,8 @@ function coachNotes(){
     else if(hr>=17 && c.n===0) out.push({ic:'💪',h:'Evening check.',t:`${wo.title} is still waiting. Put your shoes on and you're halfway there.`});
   }
   const oz=waterOz(d);
-  if(hr>=14 && hr<19 && oz<30) out.push({ic:'💧',h:`It's ${hr>12?hr-12:hr}pm and you've had ${oz} oz of water.`,t:'You should be done with your Owala by now. Take some big sips. Water is the fastest way to cut face puffiness.'});
-  else if(hr>=19 && oz<60) out.push({ic:'💧',h:`Only ${oz} of 80 oz today.`,t:'Finish your Stanley before bed, or at least get it half done.'});
+  if(hr>=14 && hr<19 && oz<30) out.push({ic:'💧',h:`It's ${hr>12?hr-12:hr}pm and you've had ${oz} oz of water.`,t:'Your first Owala should be about done by now. Take some big sips. Water is the fastest way to cut face puffiness.'});
+  else if(hr>=19 && oz<60) out.push({ic:'💧',h:`Only ${oz} of 80 oz today.`,t:'Refill your Owala and get at least half of it down before bed.'});
   const T=totals(d);
   if(hr>=19 && !T.k && !T.p) out.push({ic:'🍽️',h:'No food logged today.',t:'Log what you ate. Even rough estimates help, and the Plate estimate tab makes your dad\'s cooking quick to log.'});
   else if(hr>=19 && T.p < S.settings.prot-25) out.push({ic:'🍗',h:`Protein is at ${Math.round(T.p)} g of ${S.settings.prot}.`,t:'Close the gap tonight with Greek yogurt, eggs, cottage cheese or a shake.'});
@@ -819,6 +994,7 @@ function coachNotes(){
   const res=(d.snacks||[]).filter(x=>x.outcome==='resisted').length;
   if(res) out.push({win:1,ic:'🧠',h:`You beat ${res} craving${res>1?'s':''} today.`,t:'That habit is changing your body more than any workout.'});
   if(parse(t).getDay()==S.settings.weighDay && !S.weights.find(w=>w.date===t) && hr>=11) out.push({ic:'⚖️',h:'You haven\'t logged a weigh-in yet.',t:'Weigh in tomorrow morning instead. Skipping the scale doesn\'t change the number.'});
+  { const ar=adaptiveRecs().filter(r=>!r.win && r.p<=3)[0]; if(ar) out.push({ic:ar.ic,h:ar.h,t:ar.t}); }
   if(hr<14){ const yt=tipsFor(addDays(t,-1)).filter(x=>!x.win && x.ic!=='📝')[0]; if(yt) out.push({ic:'💡',h:'From yesterday: '+yt.h,t:yt.t}); }
   // wins
   const st=streak();
@@ -838,8 +1014,8 @@ function renderCoach(){
 }
 function hints(){
   const d = day(cur); setTimeout(renderTips,0);
-  const sg = STEP_GOAL[phaseOf(cur)]||6000, st=+d.steps||0;
-  $('stepsGoal').textContent = st>=sg?`${st.toLocaleString()} · goal hit ✓`:`goal ${sg.toLocaleString()}`;
+  const sg = stepGoalFor(cur), base=STEP_GOAL[phaseOf(cur)]||6000, st=+d.steps||0;
+  $('stepsGoal').textContent = st>=sg?`${st.toLocaleString()} · goal hit ✓`:`goal ${sg.toLocaleString()}${sg<base?' (building to '+base.toLocaleString()+')':''}`;
   $('stepsBar').style.width = Math.min(100,st/sg*100)+'%';
 }
 
@@ -848,6 +1024,9 @@ $('workout').addEventListener('click',e=>{
   const pc=e.target.closest('.pics'); if(pc){ pc.classList.toggle('big'); return; }
   const el = e.target.closest('[data-act]'); if(!el) return;
   const row = el.closest('.ex'), k=row.dataset.k;
+  if(el.dataset.act==='runtimer'){ openRunTimer(); return; }
+  if(el.dataset.act==='runrate'){ const d=day(cur); d.run={...(d.run||{}),level:d.run&&d.run.level!=null?d.run.level:runLevelAt(cur),rating:el.dataset.v}; d.done.runint=true; save(); renderToday(); toast('Saved. Next level picked ✓'); return; }
+  if(el.dataset.act==='hist'){ openLiftHist(k); return; }
   if(el.dataset.act==='easy'){ const d=day(cur); d.lift[k]=d.lift[k]||{wt:''}; d.lift[k].easy=!d.lift[k].easy; save(); el.classList.toggle('on',d.lift[k].easy); return; }
   if(el.dataset.act==='toggle'){
     const d=day(cur); d.done[k]=!d.done[k]; save(); renderToday();
@@ -860,6 +1039,7 @@ $('workout').addEventListener('input',e=>{
     const d=day(cur), el=e.target, k=el.dataset.k, L=d.lift[k]=d.lift[k]||{wt:''};
     L.reps=L.reps||[]; L.reps[+el.dataset.i]=el.value===''?'':+el.value; L.sets=+el.dataset.sets; L.top=+el.dataset.top;
     const filled=L.reps.slice(0,L.sets).filter(r=>r!==''&&r!=null).length;
+    if(filled===L.sets && (L.wt===''||L.wt==null)){ const wi=el.closest('.ex').querySelector('.wt'); const ph=wi&&parseFloat(wi.placeholder); if(ph>=0){ L.wt=ph; wi.value=ph; } }
     if(filled===L.sets && !d.done[k]){ d.done[k]=true; save(); el.closest('.ex').classList.add('done'); const c=completion(cur); if(c){ const sb=document.querySelector('#workout > .row .sub'); if(sb) sb.textContent=`${c.n}/${c.total} done`; const pb=document.querySelector('#workout .progressbar i'); if(pb) pb.style.width=(c.n/c.total*100)+'%'; } toast('All sets logged ✓'); }
     else save();
     return;
@@ -867,6 +1047,29 @@ $('workout').addEventListener('input',e=>{
   if(!e.target.classList.contains('wt')) return;
   const d=day(cur), k=e.target.dataset.k; d.lift[k]=d.lift[k]||{}; d.lift[k].wt=e.target.value===''?'':+e.target.value; save();
 });
+
+function renderWater(d){
+  const bq=d.bottles||{}, oz=waterOz(d), used=bottlesUsed(d), one=used.length===1;
+  $('water').className='water'+(one?' one':'');
+  $('water').innerHTML = used.map(b=>{ const q=bq[b.id]||0, boz=q*b.oz/4, need=Math.ceil(WATER_GOAL/b.oz);
+    const fills = one ? `<div class="fills">${Array.from({length:Math.max(need,Math.ceil(q/4)||1)},(_,i)=>{ const f=Math.max(0,Math.min(4,q-i*4)); return `<span class="${f>=4?'ok':''}">${i===0?'1st':i===1?'2nd':i===2?'3rd':(i+1)+'th'} ${f>=4?'✓':f?['','¼','½','¾'][f]:'○'}</span>`; }).join('')}</div>` : '';
+    return `<div class="bottle ${q>=4?'full':''}"><button class="tap" data-bottle="${b.id}" data-q="1" aria-label="Add a quarter ${b.n}">${bottleSVG(b,q>=4&&q%4===0?4:q%4|| (q?4:0))}</button>
+      <div class="bn">${b.n}${q>4?` · fill ${Math.floor(q/4)+(q%4?1:0)}`:''}</div>
+      <div class="oz">${q%4===0&&q?b.oz:(q%4)*b.oz/4} / ${b.oz} oz · ${cupsTxt(q%4===0&&q?b.oz:(q%4)*b.oz/4)} of ${cupsTxt(b.oz)} cups</div>${fills}
+      <div class="ctl"><button data-bottle="${b.id}" data-q="-1" aria-label="Remove a quarter">−¼</button><button data-bottle="${b.id}" data-q="1" aria-label="Add a quarter">+¼</button><button data-bottle="${b.id}" data-q="4" aria-label="Mark full">${q%4===0&&q?'+refill':'Full'}</button></div></div>`; }).join('');
+  $('waterLabel').innerHTML = `<b>${cupsTxt(oz)}</b> / ${cupsTxt(WATER_GOAL)} cups · ${oz} / ${WATER_GOAL} oz${oz>=WATER_GOAL?' ✓':''}`;
+  $('waterBar').style.width=Math.min(100,oz/WATER_GOAL*100)+'%'; $('waterBar').style.background='#3aa6a0';
+  let pace='';
+  if(cur===todayISO() && oz<WATER_GOAL){
+    const should=Math.round(paceFrac()*WATER_GOAL/10)*10, b0=used[0];
+    const per=b0?b0.oz:40, nextFill=Math.floor(oz/per)+1, by=['1 PM','7 PM','9 PM'][Math.min(2,nextFill-1)];
+    pace = oz+5>=should ? `<span class="pill good">On pace ✓</span> Next: finish ${b0?b0.n:'bottle'} #${nextFill} by ${by}.`
+      : `<span class="pill">Behind by ${cupsTxt(should-oz)} cups</span> You should be near ${should} oz by now. Drink ${should-oz>=10?'a quarter bottle':'a few big sips'} right now, then keep it in sight.`;
+  } else if(oz>=WATER_GOAL) pace='<span class="pill good">Goal hit ✓</span> Nice. Water helps with face puffiness and cravings.';
+  $('waterPace').innerHTML=pace;
+  $('waterExtra').textContent = (+d.waterExtra||0) ? `+${cupsTxt(d.waterExtra)} cup${d.waterExtra>8?'s':''} from other drinks` : '';
+}
+$('cupBtn').onclick=()=>{ const d=day(cur); d.waterExtra=(+d.waterExtra||0)+CUP; save(); renderToday(); toast('+1 cup', ()=>{ d.waterExtra=Math.max(0,(+d.waterExtra||0)-CUP); save(); renderToday(); }); };
 $('water').addEventListener('click',e=>{
   const b=e.target.closest('[data-bottle]'); if(!b) return;
   const d=day(cur); let q=+b.dataset.q;
@@ -908,6 +1111,29 @@ const LEG_T={Breakfast:'08:00',Lunch:'12:30',Dinner:'18:30',Snack:'15:00'};
 const entT=e=>e.t||LEG_T[e.meal]||'12:00';
 const fmtT=hm=>{ const [h,m]=hm.split(':').map(Number); return `${(h%12)||12}:${pad(m)} ${h<12?'AM':'PM'}`; };
 
+
+// protein pacing: share of the daily target she should have by now
+function protPace(){ const h=new Date().getHours(); return h<10?0.15:h<13?0.3:h<16?0.5:h<19?0.65:h<21?0.9:1; }
+function boosters(){
+  const mine=(S.recent||[]).filter(r=>r.p>=10 && r.k>0 && r.p*4/r.k>=0.3).slice(0,4).map(r=>({name:r.name,k:r.k,p:r.p,c:r.c,f:r.f,amt:r.amt,mine:1}));
+  const base=SWAPS.filter(x=>x.p>=9).map(x=>({...x,amt:''}));
+  const seen=new Set(); return [...mine,...base].filter(x=>{ const k=x.name.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,7);
+}
+function renderProtBoost(){
+  const box=$('protBoost'); if(!box) return;
+  const d=day(cur), T=totals(d), st=S.settings, t=todayISO();
+  const gap=st.prot-T.p;
+  if(gap<=5 || cur>t){ box.innerHTML=gap<=5&&T.p>0?'<div class="hint" style="margin-top:10px">🍗 Protein goal hit ✓</div>':''; return; }
+  const should=cur===t?Math.round(st.prot*protPace()):st.prot, behind=Math.round(should-T.p);
+  const B=boosters();
+  box.innerHTML=`<div class="boost"><div><b>🍗 ${Math.round(gap)} g protein to go.</b> ${behind>5?`You're ${behind} g behind where you'd want to be by now. `:''}One tap adds it:</div>
+    <div class="chips" style="margin-top:8px">${B.map((x,i)=>`<button class="chip" data-boost="${i}">${esc(x.name.replace(/ \(.*\)$/,''))} <span class="sub">+${Math.round(x.p)}g</span></button>`).join('')}</div>
+    <div class="hint">Dad's cooking: ask for an extra palm of the meat, fish or tofu at dinner. That's +25 g.</div></div>`;
+  box.querySelectorAll('[data-boost]').forEach(b=>b.onclick=()=>{ const x=B[+b.dataset.boost];
+    addEntry({name:x.name,amt:x.amt||'1 serving',src:'boost',k:x.k,p:x.p,c:x.c,f:x.f},true);
+    const id=d.food[d.food.length-1].id;
+    toast(`Added +${Math.round(x.p)} g protein`,()=>{ d.food=d.food.filter(e=>e.id!==id); save(); renderFood(); renderCoach(); }); });
+}
 function renderFood(){
   const d=day(cur), T=totals(d), st=S.settings;
   $('kcalEaten').textContent=Math.round(T.k).toLocaleString();
@@ -922,8 +1148,8 @@ function renderFood(){
   const legacy=!d.food.length && (+d.protein||+d.cal);
   $('foodList').innerHTML = legacy?`<div class="hint" style="margin-top:10px">Earlier manual entry: ${+d.protein||0} g protein, ${+d.cal||0} cal.</div>`:
     (d.food.length? `<div class="meal">`+[...d.food].sort((a,b)=>entT(a)<entT(b)?-1:entT(a)>entT(b)?1:0).map(e=>`<div class="fitem" data-edit="${e.id}"><span class="ftime">${fmtT(entT(e))}</span><div class="nm">${esc(e.name)}<small>${esc(e.amt||'')} · P ${Math.round(e.p)} · C ${Math.round(e.c)} · F ${Math.round(e.f)}</small></div><span class="kc">${Math.round(e.k)}</span><span class="editic">✎</span></div>`).join('')+`</div><div class="hint">Tap any food to edit or delete it.</div>`
-    : '<div class="hint" style="margin-top:10px">Nothing logged yet. Tap + Add food whenever you eat. It takes about 20 seconds.</div>');
-  renderTips();
+    : '<div class="hint" style="margin-top:10px">Nothing logged yet. Tell the coach at the top what you ate, or tap + Add food.</div>');
+  renderProtBoost(); renderTips();
 }
 $('foodList').addEventListener('click',e=>{ const b=e.target.closest('[data-edit]'); if(b) openEdit(b.dataset.edit); });
 function openEdit(id){
@@ -966,7 +1192,7 @@ function addEntry(entry, quiet, date){
 // sheet
 let sheetState={};
 function openSheet(title,html){ $('sheetTitle').textContent=title; $('sheetBody').innerHTML=html; $('sheet').classList.add('on'); $('sheet').setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
-function closeSheet(){ stopScan(); $('sheet').classList.remove('on'); $('sheet').setAttribute('aria-hidden','true'); document.body.style.overflow=''; clearInterval(sheetState.tick); }
+function closeSheet(){ stopScan(); if(RT){ try{ RT.wake&&RT.wake.release(); }catch(e){} if(RT.start && runElapsed()>=480){ const d=day(RT.date); d.done.runint=true; d.run={...(d.run||{}),level:RT.L,mins:Math.round(runElapsed()/60)}; save(); } RT=null; try{ speechSynthesis.cancel(); }catch(e){} } $('sheet').classList.remove('on'); $('sheet').setAttribute('aria-hidden','true'); document.body.style.overflow=''; clearInterval(sheetState.tick); }
 $('sheetClose').onclick=()=>closeSheet();
 
 function mealChips(sel){ return ''; }
@@ -1089,7 +1315,7 @@ function openDetail(food){
 $('addFoodBtn').onclick=()=>openAdd('search');
 
 // ---------- snack helper ----------
-const DISTRACT=['Chug a quarter of your Stanley or Owala right now.','Brush your teeth. Food tastes weird after.','Walk around the house or go up and down the stairs.','Text someone or call a friend.','Do 10 squats. Seriously, right now.','Step outside for some fresh air.','Make a cup of tea.','Tidy one small thing: your desk, bed or bag.','Put on one song and stretch.'];
+const DISTRACT=['Chug a quarter of your Owala right now.','Brush your teeth. Food tastes weird after.','Walk around the house or go up and down the stairs.','Text someone or call a friend.','Do 10 squats. Seriously, right now.','Step outside for some fresh air.','Make a cup of tea.','Tidy one small thing: your desk, bed or bag.','Put on one song and stretch.'];
 function logUrge(outcome,silent){
   const d=day(todayISO()); const u=d.snacks[d.snacks.length-1];
   if(u && !u.outcome) u.outcome=outcome; save();
@@ -1422,8 +1648,8 @@ function tipsFor(date){
   const ate=((D&&D.snacks)||[]).filter(u=>u.outcome==='ate');
   if(ate.length){ const times=ate.map(u=>u.t).filter(Boolean); tips.push({p:4,ic:'🍿',h:`Gave in to ${ate.length} craving${ate.length>1?'s':''}.`,t:`${times.length?'They hit around '+fmtT(times[0])+'. ':''}Plan a protein snack for that time tomorrow so you're not deciding when you're already hungry.`}); }
   // water / steps / sleep
-  if(oz<WATER_GOAL) tips.push({p:oz<40?3:6,ic:'💧',h:`${oz} of ${WATER_GOAL} oz water.`,t:'Finish your Owala by noon and your Stanley by dinner. Keep the one you\'re drinking from where you can see it.'});
-  const sg=STEP_GOAL[phaseOf(date)]||6000;
+  if(oz<WATER_GOAL) tips.push({p:oz<40?3:6,ic:'💧',h:`${oz} of ${WATER_GOAL} oz water.`,t:'Finish your first Owala by 1 PM and the refill by 7 PM. Keep it where you can see it, and take a big sip every time you check your phone.'});
+  const sg=stepGoalFor(date);
   if(D&&D.steps && +D.steps<sg) tips.push({p:5,ic:'🚶',h:`${(+D.steps).toLocaleString()} of ${sg.toLocaleString()} steps.`,t:`A 20-minute walk after dinner adds about 2,000 steps. ${+D.steps+2000>=sg?'That gets you there.':'Add a 10-minute walk at lunch too.'}`});
   if(D&&D.sleep && +D.sleep<7) tips.push({p:2,ic:'😴',h:`${D.sleep} h of sleep.`,t:'Short sleep raises your hunger hormones the next day. Get in bed 30–45 min earlier tonight and put your phone across the room.'});
   if(!tips.length) return [{win:1,ic:'🏆',h:'That was a great day.',t:'Workout, food and water were all on track. Repeat it tomorrow. Consistency is the whole game.'}];
@@ -1503,6 +1729,71 @@ setInterval(()=>{ if(!document.hidden) syncSteps(false); }, 10*60*1000);
 
 // ---------- progress ----------
 function latestWeight(){ const w=[...S.weights].sort((a,b)=>a.date<b.date?-1:1); return w.length?w[w.length-1].w:null; }
+
+function renderStrength(){
+  const box=$('strengthLog'); if(!box) return;
+  const by={};
+  for(const dt of Object.keys(S.days)){ const lf=S.days[dt].lift||{}; for(const [k,L] of Object.entries(lf)) if(EX[k] && L && ((L.wt!==''&&L.wt!=null)||hasReps(L))) (by[k]=by[k]||[]).push({date:dt,key:k,...L}); }
+  const rows=Object.entries(by).map(([k,a])=>{ a.sort((x,y)=>x.date<y.date?-1:1); const f=a[0], l=a[a.length-1]; return {k,n:a.length,f,l}; }).sort((a,b)=>a.l.date<b.l.date?1:-1);
+  box.innerHTML=rows.length? rows.map(r=>{ const ws=[...by[r.k]].filter(x=>x.wt!==''&&x.wt!=null), fw=ws.length?ws[0].wt:null, lw=ws.length?ws[ws.length-1].wt:null, up=lw!=null&&+lw>+fw; return `<div class="srow" data-hist="${r.k}"><div><b>${EX[r.k].n}</b><div class="sub" style="font-size:13px">${r.n} session${r.n>1?'s':''} · last ${fmt(r.l.date)}: ${esc(sessTxt(r.l))}</div></div><span class="pill ${up?'good':''}">${lw==null?'bodyweight':up?`${fw}→${lw} lb`:(+lw?`${lw} lb`:'bodyweight')}</span></div>`; }).join('')
+    : '<div class="sub">Once you log weights and reps in your workouts, every exercise shows up here with its history.</div>';
+  box.querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>openLiftHist(b.dataset.hist));
+}
+
+// ---------- adaptive recommendations from her data ----------
+function weightTrend(){
+  const t=todayISO(), ws=[...S.weights].filter(w=>diffDays(w.date,t)<=21).sort((a,b)=>a.date<b.date?-1:1);
+  if(ws.length<3 || diffDays(ws[0].date,ws[ws.length-1].date)<10) return null;
+  const xs=ws.map(w=>diffDays(ws[0].date,w.date)), ys=ws.map(w=>w.w), n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=ys.reduce((a,b)=>a+b)/n;
+  const slope=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/xs.reduce((a,x)=>a+(x-mx)**2,0);
+  return {perWeek:slope*7, span:diffDays(ws[0].date,ws[ws.length-1].date)};
+}
+function recentDays(n){ const t=todayISO(), out=[]; for(let i=1;i<=n;i++){ const dt=addDays(t,-i); if(dt<S.settings.start) break; out.push({date:dt,D:S.days[dt]||null}); } return out; }
+function adaptiveRecs(){
+  const st=S.settings, t=todayISO(), recs=[];
+  const days=recentDays(7), logged=days.filter(x=>x.D&&(x.D.food||[]).length);
+  const avgP=logged.length?logged.reduce((a,x)=>a+totals(x.D).p,0)/logged.length:null;
+  const avgK=logged.length?logged.reduce((a,x)=>a+totals(x.D).k,0)/logged.length:null;
+  const wDays=days.filter(x=>x.D), avgW=wDays.length?wDays.reduce((a,x)=>a+waterOz(x.D),0)/wDays.length:null;
+  // weight trend
+  const tr=weightTrend(), lw=latestWeight();
+  if(tr && lw){
+    const weeksLeft=Math.max(1,diffDays(t,st.goalDate)/7), need=(lw-st.goalW)/weeksLeft;
+    if(tr.perWeek>-0.3 && need>0.3){
+      const nc=Math.max(1300,st.cal-100);
+      recs.push({p:1,ic:'📉',h:`Weight has stalled (${tr.perWeek>0?'+':''}${tr.perWeek.toFixed(1)} lb/week over ${tr.span} days).`,t:avgK&&avgK>st.cal+100?`You've been averaging ${Math.round(avgK)} cal, above your ${st.cal} target. Hitting the target is the first fix.`:`You need about ${need.toFixed(1)} lb/week to reach ${st.goalW} by ${fmt(st.goalDate)}. Lower the target to ${nc} cal, or add 2,000 steps a day.`,act:nc<st.cal&&!(avgK&&avgK>st.cal+100)?{lab:`Set calories to ${nc}`,fn:()=>{ st.cal=nc; }}:null});
+    } else if(tr.perWeek<-2){
+      recs.push({p:2,ic:'⚖️',h:`Losing fast (${tr.perWeek.toFixed(1)} lb/week).`,t:'Faster than 2 lb/week risks losing muscle and energy. Eat 100 more calories a day, mostly from protein.',act:{lab:`Set calories to ${st.cal+100}`,fn:()=>{ st.cal+=100; }}});
+    } else if(tr.perWeek<=-0.3) recs.push({p:6,win:1,ic:'✅',h:`On track: ${tr.perWeek.toFixed(1)} lb/week.`,t:'Your current calorie target is working. Don\'t change anything.'});
+  } else recs.push({p:8,ic:'⚖️',h:'Need more weigh-ins.',t:'Weigh in at least twice a week (morning, after the bathroom). With 3+ weigh-ins the app can tell whether your calories need adjusting.'});
+  // protein
+  if(avgP!=null && avgP<st.prot*0.8){
+    const gap=Math.round(st.prot-avgP);
+    recs.push({p:2,ic:'🍗',h:`Protein has averaged ${Math.round(avgP)} g (goal ${st.prot}).`,t:`You're about ${gap} g short a day. The easiest fix is a fixed habit: Greek yogurt or 2 eggs at breakfast (+15 g) and ask your dad for an extra palm of protein at dinner (+25 g). The 🍗 buttons under Food add these in one tap.`});
+  }
+  // water
+  if(avgW!=null && avgW<WATER_GOAL*0.75) recs.push({p:3,ic:'💧',h:`Water has averaged ${Math.round(avgW)} oz (${cupsTxt(avgW)} cups).`,t:'Try two checkpoints: first Owala done by 1 PM, refill done by 7 PM. Refill it the moment it\'s empty, so it\'s never sitting there empty.'});
+  // workouts
+  const planned=days.map(x=>completion(x.date)).filter(c=>c&&!c.rest), done=planned.filter(c=>c.n===c.total).length;
+  if(planned.length>=3 && done/planned.length<0.5) recs.push({p:2,ic:'🏋️',h:`${done} of ${planned.length} workouts finished this past week.`,t:'Shrink the bar. On busy days, do just the first 3 exercises (about 12 minutes). That still counts and keeps the habit alive.'});
+  // lifts ready to go up
+  const ready=Object.keys(EX).filter(k=>EX[k].inc && liftHist(k,addDays(t,1)).length && suggestion(k).up);
+  if(ready.length) recs.push({p:4,ic:'📈',h:`Ready to progress: ${ready.slice(0,3).map(k=>EX[k].n).join(', ')}.`,t:'You hit the top of the rep range. Next time, the exercise shows you what to do: go heavier, or add a set once you\'re at 15 lb.'});
+  // steps
+  const sg=stepGoalFor(t), base=STEP_GOAL[phaseOf(t)]||6000;
+  if(sg<base) recs.push({p:5,ic:'🚶',h:`Step goal set to ${sg.toLocaleString()} for now.`,t:`That's your recent average plus 1,000. It goes up as your average does, until you're at ${base.toLocaleString()}.`});
+  // runs
+  const runs=Object.keys(S.days).filter(k=>S.days[k].run&&S.days[k].run.rating);
+  if(runs.length) recs.push({p:6,ic:'🏃',h:`Next run: level ${runLevelAt(addDays(t,1))+1}.`,t:runDose(runLevelAt(addDays(t,1))).replace(/^Level \d+ · /,'')});
+  return recs.sort((a,b)=>a.p-b.p);
+}
+function renderAdapt(){
+  const box=$('adaptCard'); if(!box) return;
+  const recs=adaptiveRecs();
+  box.innerHTML=recs.map((r,i)=>`<div class="tip"><span class="ic">${r.ic}</span><div><b>${esc(r.h)}</b> ${esc(r.t)}${r.act?`<div><button class="ghost" data-adapt="${i}" style="margin-top:8px;padding:8px 12px">${esc(r.act.lab)}</button></div>`:''}</div></div>`).join('')+
+    '<div class="hint">These update automatically as you log weigh-ins, food, water and workouts.</div>';
+  box.querySelectorAll('[data-adapt]').forEach(b=>b.onclick=()=>{ const r=recs[+b.dataset.adapt]; r.act.fn(); save(); renderProgress(); toast('Updated ✓'); });
+}
 function renderProgress(){
   const t=todayISO(), st=S.settings;
   const daysLeft = Math.max(0,diffDays(t,st.goalDate));
@@ -1518,7 +1809,7 @@ function renderProgress(){
     <div><b>${lost>0?'−'+lost:lost<0?'+'+(-lost):'0'}</b><span>lb so far</span></div>
     <div><b>${expected}</b><span>on-track today</span></div>`;
   $('wDate').value = t;
-  drawChart();
+  drawChart(); renderStrength(); renderAdapt();
   // table
   const rows=[...S.weights].sort((a,b)=>a.date<b.date?1:-1);
   $('wTable').innerHTML = rows.length? rows.map((w,i)=>{
@@ -1552,7 +1843,7 @@ function renderProgress(){
   const ap=avg('protein'), as=avg('steps'), asl=avg('sleep');
   $('review').innerHTML = `
     <div><b>${pG}/${n}</b><span>days protein goal hit</span></div>
-    <div><b>${wG}/${n}</b><span>days both bottles finished</span></div>
+    <div><b>${wG}/${n}</b><span>days water goal hit (80 oz)</span></div>
     <div><b>${ap?Math.round(ap)+' g':'—'}</b><span>avg protein</span></div>
     <div><b>${as?Math.round(as).toLocaleString():'—'}</b><span>avg steps</span></div>
     <div><b>${asl?asl.toFixed(1)+' h':'—'}</b><span>avg sleep</span></div>
@@ -1590,7 +1881,9 @@ function drawChart(){
 
 // ---------- settings ----------
 const SF={sStart:'start',sCampus:'campus',sPush:'push',sGoalDate:'goalDate',sStartW:'startW',sGoalW:'goalW',sCal:'cal',sProt:'prot',sCarb:'carb',sFat:'fat',sWeighDay:'weighDay'};
-function renderSettings(){ for(const [id,k] of Object.entries(SF)) $(id).value=S.settings[k]; }
+function renderSettings(){ for(const [id,k] of Object.entries(SF)) $(id).value=S.settings[k];
+  const u=S.settings.bottlesUsed||['owala']; $('useOwala').checked=u.includes('owala'); $('useStanley').checked=u.includes('stanley'); }
+['useOwala','useStanley'].forEach(id=>$(id).onchange=()=>{ const u=[]; if($('useOwala').checked) u.push('owala'); if($('useStanley').checked) u.push('stanley'); if(!u.length){ $('useOwala').checked=true; u.push('owala'); } S.settings.bottlesUsed=u; save(); toast('Bottles updated'); });
 $('sSave').onclick=()=>{
   const next={...S.settings};
   for(const [id,k] of Object.entries(SF)){ const v=$(id).value;
@@ -1632,30 +1925,68 @@ function mdLite(t){
   if(inList) out+='</ul>';
   return out.replace(/(<br>)+$/,'').replace(/(<br>){3,}/g,'<br><br>');
 }
-function chatContext(){
-  const st=S.settings, t=todayISO(), D=S.days[t]||{}, T=totals(D), wo=workoutFor(t), c=completion(t);
+function chatContext(date){
+  const st=S.settings, t=date||todayISO(), D=S.days[t]||{}, T=totals(D), wo=workoutFor(t), c=completion(t);
   const ws=[...S.weights].sort((a,b)=>a.date<b.date?-1:1).slice(-6);
   const now=new Date();
   return {
     now: now.toLocaleString(undefined,{weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),
     profile:`Female college student (NC State), 5'4", started ${st.startW} lb on ${st.start}, goal ${st.goalW} lb by ${st.goalDate}. Beginner, low stamina. Wants to lose fat incl. face and belly. Her dad cooks most meals. Has a snacking habit. Home equipment: 5, 10, 15 lb dumbbells + yoga mat; campus gym from ${st.campus}.`,
-    targets:{kcal:st.cal,protein_g:st.prot,carbs_g:st.carb,fat_g:st.fat,water_oz:WATER_GOAL,steps:STEP_GOAL[phaseOf(t)]||6000},
+    targets:{kcal:st.cal,protein_g:st.prot,carbs_g:st.carb,fat_g:st.fat,water_oz:WATER_GOAL,steps:stepGoalFor(t)},
     phase:['before plan','Home (dumbbells)','Campus gym','Final push'][phaseOf(t)]||'',
     today:{workout:wo.title, exercises:wo.items.map(([k,d])=>`${EX[k]?EX[k].n:k} ${d}${D.done&&D.done[k]?' ✓':''}`), workout_done:c?`${c.n}/${c.total}`:'rest day',
       food:(D.food||[]).map(e=>`${fmtT(entT(e))} ${e.name}${e.amt?' ('+e.amt+')':''}: ${Math.round(e.k)} kcal, P${Math.round(e.p)} C${Math.round(e.c)} F${Math.round(e.f)}`),
-      totals:{kcal:Math.round(T.k),protein:Math.round(T.p),carbs:Math.round(T.c),fat:Math.round(T.f)}, water_oz:waterOz(D), steps:D.steps||null, sleep_h:D.sleep||null, note:D.note||null},
+      totals:{kcal:Math.round(T.k),protein:Math.round(T.p),carbs:Math.round(T.c),fat:Math.round(T.f)}, left:{kcal:Math.round(st.cal-T.k),protein_g:Math.round(st.prot-T.p)},
+      water_oz:waterOz(D), water_cups:cupsTxt(waterOz(D)), water_on_pace_oz_by_now:Math.round(paceFrac()*WATER_GOAL), steps:D.steps||null, sleep_h:D.sleep||null, note:D.note||null,
+      exercise_keys:wo.items.map(([k,d])=>({key:k,name:EX[k]?EX[k].n:k,dose:d,logged:D.lift&&D.lift[k]?sessTxt(D.lift[k]):null,last_time:(liftHist(k,t,true)[0]?`${fmt(liftHist(k,t,true)[0].date)}: ${sessTxt(liftHist(k,t,true)[0])}`:null),suggestion:EX[k]&&EX[k].inc?suggestion(k).t:null}))},
+    water_bottle:'Owala 40 oz (5 cups); goal 80 oz = 2 fills',
+    run_level:`${runLevelAt(t)+1} of ${RUN_LEVELS.length}: ${runDose(runLevelAt(t))}`,
+    smart_recommendations:adaptiveRecs().map(r=>r.h+' '+r.t),
     last_7_days:weekSummary(addDays(t,-1)),
     weigh_ins:ws
   };
 }
-const CHAT_SYS=()=>`You are "Coach", the friendly AI coach inside Nicole's March 15 tracker app. Talk like a supportive, knowledgeable friend who is also a certified trainer and registered dietitian: warm, direct, specific, never preachy. Use her actual data below. Keep replies short for a phone (usually 2-6 sentences or a few bullets) unless she asks for detail. Use **bold** sparingly and "- " bullets when listing.
-Rules: no medical diagnoses; never recommend eating under 1,200 kcal/day, fasting, or extreme methods; spot reduction isn't real (be honest but encouraging). Only suggest exercises she can do with her equipment. If she seems to be struggling emotionally or mentions disordered eating, be kind and suggest talking to someone (NC State Counseling Center).
-Food logging: when she says she ate / is eating / drank something, or sends a food photo and wants it logged, estimate realistic portions (home cooking includes oil) and put the items in "log_food". She confirms with a button, so don't claim it's already logged; say "tap Add to log". Otherwise "log_food" is [].
-Respond ONLY with JSON: {"reply":"your message","log_food":[{"name":"short name","amount":"e.g. 1 cup","kcal":number,"protein_g":number,"carbs_g":number,"fat_g":number}]}
+const CHAT_SYS=(date)=>`You are "Coach", the AI coach inside Nicole's March 15 tracker app. Talk like a supportive, knowledgeable friend who is also a certified trainer and registered dietitian: warm, direct, specific, never preachy.
+OPEN CONVERSATION: she can ask you anything (fitness, food, cravings, sleep, motivation, stress, school, random questions) and you answer it like a normal helpful chat. Follow-up questions are welcome. Use her data when it's relevant, but don't force stats into every answer. Keep replies phone-sized (usually 1-6 sentences or a few "- " bullets); go longer only when she asks for detail or a plan. Use **bold** sparingly.
+Safety: no medical diagnoses; never recommend under 1,200 kcal/day, fasting, purging or extreme methods; spot reduction isn't real (be honest but encouraging). Only suggest exercises she can do with her equipment. If she seems to be struggling emotionally or mentions disordered eating, be kind and suggest talking to someone (NC State Counseling Center).
+LOGGING (she loves this, make it effortless): actions you include are applied AUTOMATICALLY to ${date===todayISO()?'today':'the date '+date} and she can undo them.
+- log_food: whenever she says she ate/is eating/drank something with calories, or sends a food photo. Estimate realistic portions (home cooking includes oil; her dad cooks). One item per distinct food.
+- log_water_oz: when she says she drank water. Her Owala is 40 oz = 5 cups; "a quarter" = 10 oz, "half my Owala" = 20 oz, "finished my Owala" = whatever is left to make 40 for that fill (use 40 if unclear), 1 cup = 8 oz.
+- log_weight_lb: when she tells you her weigh-in.
+- log_lift: when she reports sets of an exercise in today's workout; "exercise" must be one of the keys listed in today.exercise_keys.
+After logging, reply briefly: confirm what you logged (e.g. "Logged ✓ ~260 cal, 15 g protein") and add ONE useful note (protein/calories left, a tip). Don't ask her to tap anything.
+Respond ONLY with JSON: {"reply":"message","log_food":[{"name":"short name","amount":"e.g. 1 cup","kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0}],"log_water_oz":0,"log_weight_lb":null,"log_lift":[{"exercise":"key","weight_lb":0,"reps":[10,10]}]}
+Use [] / 0 / null when there's nothing to log.
 
-Current data (JSON): ${JSON.stringify(chatContext())}`;
-let chatPending=null, chatBusy=false;
+Her current data (JSON): ${JSON.stringify(chatContext(date))}`;
+let chatPending=null, qPending=null, chatBusy=false;
 function chatSave(){ S.chat=(S.chat||[]).slice(-CHAT_MAX); save(); }
+function appliedHTML(m,i){
+  const A=m.applied; if(!A) return '';
+  if(A.undone) return `<div class="applied sub">↩ Undone</div>`;
+  const parts=[];
+  (m.food||[]).forEach(x=>parts.push(`🍽️ ${esc(x.name)}${x.amount?` <span class="sub">(${esc(x.amount)})</span>`:''} · <b>${Math.round(+x.kcal||0)}</b> cal · P ${Math.round(+x.protein_g||0)}`));
+  if(A.waterOz) parts.push(`💧 +${A.waterOz} oz (${cupsTxt(A.waterOz)} cups)`);
+  if(A.weight) parts.push(`⚖️ ${A.weight.w} lb`);
+  (A.lifts||[]).forEach(l=>parts.push(`🏋️ ${esc(EX[l.k]?EX[l.k].n:l.k)}: ${esc(sessTxt(l.now))}`));
+  if(!parts.length) return '';
+  return `<div class="applied">${parts.map(p=>`<div>${p}</div>`).join('')}<div class="sub" style="margin-top:4px">✓ Logged to ${A.date===todayISO()?'today':fmt(A.date)} <button class="ghost" data-undo="${i}">Undo</button></div></div>`;
+}
+function msgHTML(m,i){
+  if(m.role==='user') return `<div class="msg user">${m.img?`<img src="${m.img}" alt="your photo">`:''}${m.text?esc(m.text).replace(/\n/g,'<br>'):''}</div>`;
+  if(m.role==='error') return `<div class="msg err">${esc(m.text)} <button class="ghost" data-retry="${i}" style="padding:6px 10px;margin-top:6px">Try again</button></div>`;
+  const f=m.food||[], fk=f.reduce((a,x)=>a+(+x.kcal||0),0);
+  const legacy = f.length && !m.applied ? `<div class="chatfood">${f.map(x=>`<div>• ${esc(x.name)}: <b>${Math.round(+x.kcal||0)}</b> cal</div>`).join('')}${m.added?`<div class="sub" style="margin-top:6px">✓ Added</div>`:`<button class="primary" data-addfood="${i}">Add to log (${Math.round(fk)} cal)</button>`}</div>` : '';
+  return `<div class="msg assistant">${mdLite(m.text||'')}${appliedHTML(m,i)}${legacy}</div>`;
+}
+function chatChips(){
+  const t=todayISO(), D=S.days[t]||{}, T=totals(D), c=[];
+  if(S.settings.prot-T.p>30) c.push('How do I hit my protein today?');
+  if(waterOz(D)<paceFrac()*WATER_GOAL-10) c.push('I drank half my Owala');
+  c.push('What should I eat for dinner?','How am I doing this week?','I ate ');
+  if(isRunDay(t)) c.push('Any tips for my first run?');
+  return c.slice(0,5);
+}
 function renderChat(){
   const log=$('chatLog'); if(!log) return;
   const hasKey=!!(S.settings.aiKey||'').trim(), msgs=S.chat||[];
@@ -1663,61 +1994,108 @@ function renderChat(){
     log.innerHTML=`<div class="card" style="line-height:1.5"><b>One-time setup needed.</b><br>The coach uses an AI that needs your own key. It's free with Google Gemini and takes about 2 minutes.<button class="primary" id="chatSetup" style="width:100%;margin-top:12px">Set it up in Settings</button></div>`;
     $('chatSetup').onclick=()=>{ show('settings'); setTimeout(()=>$('aiKey').scrollIntoView({block:'center'}),100); };
   } else if(!msgs.length){
-    log.innerHTML=`<div class="msg assistant">Hey Nicole! 👋 I can see today's log and your last week. Ask me anything, like what to eat, how to do a move, or why the scale jumped. You can also just tell me what you ate and I'll add it.</div>`;
-  } else {
-    log.innerHTML=msgs.map((m,i)=>{
-      if(m.role==='user') return `<div class="msg user">${m.img?`<img src="${m.img}" alt="your photo">`:''}${m.text?esc(m.text).replace(/\n/g,'<br>'):''}</div>`;
-      if(m.role==='error') return `<div class="msg err">${esc(m.text)} <button class="ghost" data-retry="${i}" style="padding:6px 10px;margin-top:6px">Try again</button></div>`;
-      const f=m.food||[];
-      const fk=f.reduce((a,x)=>a+(+x.kcal||0),0);
-      return `<div class="msg assistant">${mdLite(m.text||'')}${f.length?`<div class="chatfood">${f.map(x=>`<div>• ${esc(x.name)}${x.amount?` <span class="sub">(${esc(x.amount)})</span>`:''}: <b>${Math.round(+x.kcal||0)}</b> cal · P ${Math.round(+x.protein_g||0)} · C ${Math.round(+x.carbs_g||0)} · F ${Math.round(+x.fat_g||0)}</div>`).join('')}
-        ${m.added?`<div class="sub" style="margin-top:6px">✓ Added to ${m.added===todayISO()?'today':fmt(m.added)}</div>`:`<button class="primary" data-addfood="${i}">Add to log (${Math.round(fk)} cal)</button>`}</div>`:''}</div>`;
-    }).join('');
-  }
+    log.innerHTML=`<div class="msg assistant">Hey Nicole! 👋 Ask me anything at all, or just tell me what you ate, drank, or lifted and I'll log it for you. I can see today and your last week.</div>`;
+  } else log.innerHTML=msgs.map(msgHTML).join('');
   if(chatBusy) log.insertAdjacentHTML('beforeend','<div class="typing" id="chatTyping">Coach is typing…</div>');
-  const chips=hasKey?['What should I eat for dinner?','How am I doing today?','I ate ','Swap an exercise for today','Why did my weight go up?']:[];
+  const chips=hasKey&&!msgs.length?chatChips():[];
   $('chatChips').innerHTML=chips.map(c=>`<button class="chip" data-chip="${esc(c)}">${esc(c.trim()==='I ate'?'Log food by chatting':c)}</button>`).join('');
-  $('chatChips').style.display=(msgs.length>2||!hasKey)?'none':'';
   $('chatThumb').innerHTML=chatPending?`<img src="${chatPending}" alt="attached photo"> <button class="ghost" id="chatUnattach" style="padding:4px 10px">✕</button>`:'';
   if($('chatUnattach')) $('chatUnattach').onclick=()=>{ chatPending=null; renderChat(); };
   $('chatSend').disabled=chatBusy||!hasKey; $('chatIn').disabled=!hasKey;
+  renderQuick();
 }
-function chatScroll(){ requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})); }
-async function chatSend(text){
+function renderQuick(){
+  const out=$('qOut'); if(!out) return;
+  const hasKey=!!(S.settings.aiKey||'').trim();
+  $('qIn').placeholder = hasKey ? (cur===todayISO()?'Log a meal or ask anything…':`Log something for ${fmt(cur)}…`) : 'Add your AI key in Settings to log by chatting';
+  $('qIn').disabled=!hasKey; $('qSend').disabled=!hasKey||chatBusy;
+  $('qThumb').innerHTML=qPending?`<img src="${qPending}" alt="attached photo"> <button class="ghost" id="qUnattach" style="padding:4px 10px">✕</button>`:'';
+  if($('qUnattach')) $('qUnattach').onclick=()=>{ qPending=null; renderQuick(); };
+  const msgs=S.chat||[]; let html='';
+  if(chatBusy && S.chatFrom==='today') html='<div class="typing" id="qTyping">Coach is on it…</div>';
+  else { const i=msgs.length-1, m=msgs[i];
+    if(m && S.chatFrom==='today' && m.role!=='user' && Date.now()-(m.ts||0)<3*3600e3) html=msgHTML(m,i)+`<button class="ghost" id="qMore" style="margin-top:8px;padding:6px 12px;font-size:13px">Continue in Coach →</button><button class="ghost" id="qHide" style="margin:8px 0 0 6px;padding:6px 12px;font-size:13px">Hide</button>`; }
+  out.innerHTML=html;
+  if($('qMore')) $('qMore').onclick=()=>show('coach');
+  if($('qHide')) $('qHide').onclick=()=>{ S.chatFrom=''; save(); renderQuick(); };
+}
+function chatScroll(){ if(document.querySelector('#v-coach.on')) requestAnimationFrame(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})); }
+async function chatSend(text, from='coach'){
   text=(text||'').trim();
-  if(chatBusy || (!text && !chatPending)) return;
+  const pend = from==='today'?qPending:chatPending;
+  if(chatBusy || (!text && !pend)) return;
   S.chat=(S.chat||[]).filter(m=>m.role!=='error');
   let b64=null, thumb=null;
-  if(chatPending){ b64=chatPending.split(',')[1]; thumb=await shrinkDataURL(chatPending,200); }
-  S.chat.push({role:'user',text,img:thumb,ts:Date.now()}); chatPending=null; chatSave();
-  $('chatIn').value=''; autoGrow();
+  if(pend){ b64=pend.split(',')[1]; thumb=await shrinkDataURL(pend,200); }
+  S.chat.push({role:'user',text,img:thumb,ts:Date.now()});
+  if(from==='today'){ qPending=null; $('qIn').value=''; grow($('qIn')); } else { chatPending=null; $('chatIn').value=''; grow($('chatIn')); }
+  S.chatFrom=from; S.chatDate = from==='today' ? cur : todayISO(); chatSave();
   await chatRun(b64);
 }
 async function chatRun(b64){
   chatBusy=true; renderChat(); chatScroll();
+  const date=S.chatDate||todayISO();
   const hist=(S.chat||[]).filter(m=>m.role==='user'||m.role==='assistant').slice(-16);
   const msgs=hist.map((m,i)=>({role:m.role, text:(m.role==='user'?(m.text||(m.img?'(photo)':'')):(m.text||'')), img:(i===hist.length-1&&b64)?b64:null}));
   while(msgs.length && msgs[0].role!=='user') msgs.shift();
   try{
-    const raw=await aiRequest({system:CHAT_SYS(), msgs, onStatus:m=>{ const e=$('chatTyping'); if(e) e.textContent=m; }, timeout:30000});
-    let reply=raw, food=[];
-    try{ const j=parseJSON(raw); reply=j.reply||j.message||raw; food=Array.isArray(j.log_food)?j.log_food.filter(x=>x&&x.name):[]; }catch(e){}
-    S.chat.push({role:'assistant',text:String(reply),food,ts:Date.now()});
+    const stat=m=>{ const e=$('chatTyping')||$('qTyping'); if(e) e.textContent=m; };
+    const raw=await aiRequest({system:CHAT_SYS(date), msgs, onStatus:stat, timeout:30000});
+    let j={}; try{ j=parseJSON(raw); }catch(e){ j={reply:raw}; }
+    const m={role:'assistant',text:String(j.reply||j.message||raw),food:Array.isArray(j.log_food)?j.log_food.filter(x=>x&&x.name):[],ts:Date.now()};
+    applyActions(m,j,date);
+    S.chat.push(m);
   }catch(e){
-    S.chat.push({role:'error',text:e.message==='NOKEY'?'Add your AI key in Settings first.':e.message,ts:Date.now(),b64:null});
+    S.chat.push({role:'error',text:e.message==='NOKEY'?'Add your AI key in Settings first.':e.message,ts:Date.now()});
   }
   chatBusy=false; chatSave(); renderChat(); chatScroll();
+  if(document.querySelector('#v-today.on')){ renderFood(); renderCoach(); renderWater(day(cur)); hints(); }
+}
+function applyActions(m,j,date){
+  const d=day(date), A={date,foodIds:[],lifts:[]};
+  m.food.forEach(x=>{ addEntry({name:x.name,amt:`💬 ${x.amount||'coach estimate'}`,src:'chat',k:+x.kcal||0,p:+x.protein_g||0,c:+x.carbs_g||0,f:+x.fat_g||0},true,date); A.foodIds.push(d.food[d.food.length-1].id); });
+  const oz=Math.round(+j.log_water_oz||0);
+  if(oz>0 && oz<=200){ const used=bottlesUsed(d)[0]||BOTTLES[0], q=Math.floor(oz/10), rem=oz-q*10; if(q){ addWater(d,q,used.id); } if(rem){ d.waterExtra=(+d.waterExtra||0)+rem; } A.waterOz=oz; A.waterQ=q; A.waterRem=rem; A.waterB=used.id; }
+  const w=parseFloat(j.log_weight_lb);
+  if(w>70 && w<400){ const prev=S.weights.find(x=>x.date===date)||null; S.weights=S.weights.filter(x=>x.date!==date); S.weights.push({date,w:Math.round(w*10)/10}); A.weight={w:Math.round(w*10)/10,prev}; }
+  const wo=workoutFor(date), keys=Object.fromEntries(wo.items.map(([k,ds])=>[k,ds]));
+  (Array.isArray(j.log_lift)?j.log_lift:[]).forEach(l=>{ const k=l&&l.exercise; if(!k||!keys[k]) return;
+    const prev=d.lift[k]?JSON.parse(JSON.stringify(d.lift[k])):null, prevDone=!!d.done[k], pd=parseDose(keys[k]);
+    const L=d.lift[k]=d.lift[k]||{wt:''}; if(l.weight_lb!=null && l.weight_lb!=='') L.wt=+l.weight_lb;
+    if(Array.isArray(l.reps)&&l.reps.length){ L.reps=l.reps.map(Number); if(pd){ L.sets=pd.sets; L.top=pd.top; } }
+    if(!pd || (L.reps||[]).length>=pd.sets) d.done[k]=true;
+    A.lifts.push({k,prev,prevDone,now:{...L}}); });
+  save();
+  if(A.foodIds.length||A.waterOz||A.weight||A.lifts.length) m.applied=A;
+}
+function undoActions(m){
+  const A=m.applied; if(!A||A.undone) return; const d=day(A.date);
+  d.food=d.food.filter(e=>!A.foodIds.includes(e.id));
+  if(A.waterQ) addWater(d,-A.waterQ,A.waterB); if(A.waterRem) d.waterExtra=Math.max(0,(+d.waterExtra||0)-A.waterRem);
+  if(A.weight){ S.weights=S.weights.filter(x=>x.date!==A.date); if(A.weight.prev) S.weights.push(A.weight.prev); }
+  (A.lifts||[]).forEach(l=>{ if(l.prev) d.lift[l.k]=l.prev; else delete d.lift[l.k]; d.done[l.k]=l.prevDone; });
+  A.undone=true; save();
 }
 function shrinkDataURL(src,max){ return new Promise(r=>{ const i=new Image(); i.onload=()=>{ const sc=Math.min(1,max/Math.max(i.width,i.height)), c=document.createElement('canvas'); c.width=Math.round(i.width*sc); c.height=Math.round(i.height*sc); c.getContext('2d').drawImage(i,0,0,c.width,c.height); r(c.toDataURL('image/jpeg',0.6)); }; i.onerror=()=>r(null); i.src=src; }); }
-function autoGrow(){ const t=$('chatIn'); t.style.height='auto'; t.style.height=Math.min(120,t.scrollHeight)+'px'; }
-$('chatIn').addEventListener('input',autoGrow);
-$('chatIn').addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); chatSend($('chatIn').value); } });
-$('chatSend').onclick=()=>chatSend($('chatIn').value);
+function grow(t){ t.style.height='auto'; t.style.height=Math.min(120,t.scrollHeight)+'px'; }
+function autoGrow(){ grow($('chatIn')); }
+[['chatIn','chatSend','coach'],['qIn','qSend','today']].forEach(([inp,btn,from])=>{
+  $(inp).addEventListener('input',()=>grow($(inp)));
+  $(inp).addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); chatSend($(inp).value,from); } });
+  $(btn).onclick=()=>chatSend($(inp).value,from);
+});
+$('qImg').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ qPending=await resizeImage(f,800,0.72); }catch(err){ toast(err.message); } renderQuick(); $('qIn').focus(); };
+function onChatClick(e){
+  const ud=e.target.closest('[data-undo]'); if(ud){ const m=S.chat[+ud.dataset.undo]; if(m){ undoActions(m); chatSave(); renderChat(); if(document.querySelector('#v-today.on')) renderToday(); toast('Undone'); } return true; }
+  const rt=e.target.closest('[data-retry]'); if(rt){ S.chat=S.chat.filter(m=>m.role!=='error'); chatSave(); chatRun(null); return true; }
+  return false;
+}
+$('qOut').addEventListener('click',onChatClick);
 $('chatImg').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ chatPending=await resizeImage(f,800,0.72); }catch(err){ toast(err.message); } renderChat(); $('chatIn').focus(); };
 $('chatClear').onclick=()=>{ if((S.chat||[]).length && !confirm('Start a new chat? This clears the conversation (your logs stay).')) return; S.chat=[]; chatSave(); renderChat(); };
 $('v-coach').addEventListener('click',e=>{
   const ch=e.target.closest('[data-chip]'); if(ch){ const v=ch.dataset.chip; if(v.endsWith(' ')){ $('chatIn').value=v; $('chatIn').focus(); } else chatSend(v); return; }
-  const rt=e.target.closest('[data-retry]'); if(rt){ S.chat=S.chat.filter(m=>m.role!=='error'); chatSave(); chatRun(null); return; }
+  if(onChatClick(e)) return;
   const af=e.target.closest('[data-addfood]'); if(af){ const m=S.chat[+af.dataset.addfood]; if(!m||m.added) return; const t=todayISO();
     m.food.forEach(x=>addEntry({name:x.name,amt:`💬 ${x.amount||'coach estimate'}`,src:'chat',k:+x.kcal||0,p:+x.protein_g||0,c:+x.carbs_g||0,f:+x.fat_g||0},true,t));
     m.added=t; chatSave(); renderChat(); toast(`Added ${Math.round(m.food.reduce((a,x)=>a+(+x.kcal||0),0))} cal to today`); }
@@ -1732,7 +2110,9 @@ function show(tab){
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
-let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1800); }
+let tt; function toast(m, undo){ const t=$('toast'); t.textContent=m;
+  if(undo){ const b=document.createElement('button'); b.textContent='Undo'; b.className='undo'; b.onclick=()=>{ undo(); t.classList.remove('show','act'); }; t.appendChild(b); t.classList.add('act'); } else t.classList.remove('act');
+  t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show','act'),undo?4500:1800); }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ const rolled=rollToday(); if(document.querySelector('#v-today.on')) renderToday(); else if(rolled && document.querySelector('#v-coach.on')) renderChat(); }});
 window.addEventListener('resize',()=>{ if(document.querySelector('#v-progress.on')) drawChart(); });
 renderToday();
