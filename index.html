@@ -363,6 +363,9 @@ nav button.on{color:var(--accent);font-weight:700}
       <ul>
         <li><b>What's borrowed:</b> glutes trained 2× a week, with hip thrusts, Romanian deadlifts, split squats or step-ups, kickbacks and abduction. Back and shoulder work (rows, pulldowns, lateral raises) to build shape, which makes your waist look smaller. Bicycle crunches. Effort measured by "reps left in the tank."</li>
         <li><b>What's changed for you:</b> his program is 6 days a week and written for intermediate or advanced lifters. Yours has 3 lifting days at home, 3–4 at the gym, fewer sets, and walks and cardio days.</li>
+        <li><b>Squats twice a week</b> (Monday + Friday) for glute shape: goblet, pause and sumo squats at home, then goblet and Smith machine squats at the gym. Deep squats with your weight in your whole foot and knees pushed out work the glutes most.</li>
+        <li><b>Every week gets slightly harder:</b> one small bump at a time (an extra set, a slower lowering, a longer walk, one more finisher round or interval). A banner on Monday tells you what changed.</li>
+        <li><b>Variety without losing progress:</b> accessory exercises alternate weekly, and the main lifts change variation every 2 weeks. That's how Nippard rotates exercises: keep the big lifts long enough to add weight, change the smaller ones more often.</li>
         <li><b>Effort rule:</b> end each set with about 2–3 good reps left. If your form breaks down, the weight is too heavy.</li>
         <li>This isn't his actual program. If you want the full version later, it's sold on his website.</li>
       </ul></div></details>
@@ -448,9 +451,9 @@ nav button.on{color:var(--accent);font-weight:700}
       </select></label>
       <button class="primary" id="sSave">Save settings</button>
     </div>
-    <h2>AI coach + photo estimates</h2>
+    <h2>AI coach</h2>
     <div class="card" style="display:grid;gap:12px">
-      <div class="sub" style="line-height:1.45">To use the Coach chat, 📷 Photo, and label reading, paste an AI key here. The key stays on this phone, and photos go straight from your phone to the AI company. Nothing goes through me or GitHub.</div>
+      <div class="sub" style="line-height:1.45">The coach (the log box on Today and the Coach tab) and label reading need an AI key. Paste it here. The key stays on this phone, and photos go straight from your phone to the AI company. Nothing goes through me or GitHub.</div>
       <label>AI provider<select id="aiProv">
         <option value="gemini">Google Gemini (free tier)</option>
         <option value="claude">Anthropic Claude (paid, under 1¢ per photo or chat)</option>
@@ -492,7 +495,7 @@ nav button.on{color:var(--accent);font-weight:700}
         <label class="ghost" style="display:inline-flex;align-items:center">Import backup<input id="importFile" type="file" accept=".json,application/json" style="display:none"></label>
       </div>
     </div>
-    <div class="hint" style="margin-top:14px">App version 12.1 · run intervals, lift history, chat logging</div>
+    <div class="hint" style="margin-top:14px">App version 13 · weekly progression, squats, rotation</div>
     <h2>Install on your phone</h2>
     <div class="card sub" style="line-height:1.5">On iPhone, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b>. It opens full-screen and works offline.</div>
   </section>
@@ -563,7 +566,24 @@ const EX = {
   runint:{n:'Walk-run intervals',tip:'Jog SLOWLY, about as fast as a brisk walk, at a pace where you could still say short sentences. Then walk to recover. The walk breaks are part of the plan, not a failure. Land softly under your hips with short steps. If you get a side stitch, walk and breathe out hard. Tap <b>Start timer</b> and it beeps and tells you when to switch.'},
   walk:{n:'Brisk walk',tip:'Walk at a pace where you can talk but not sing. Outside, around the house, or a walking video on YouTube all count.'},
   homefin:{n:'Finisher circuit',tip:'30 sec fast bodyweight squats, 30 sec marching high knees, then 30 sec rest. That\'s 1 round. Push the pace. It should feel hard by the last round.'},
+  pauseSquatH:{inc:5,max:15,start:15,n:'Pause goblet squat',tip:'Same as a goblet squat, but hold the bottom for a full 2 seconds before you stand up. Stay tight, chest up, knees pushed out. The pause takes away the bounce, so your glutes do the work.'},
+  sumoH:{inc:5,max:15,start:15,n:'Sumo goblet squat',tip:'Feet wide, toes turned out about 45°. Hold one dumbbell hanging straight down between your legs. Sit straight down while pushing your knees out over your toes, then squeeze your glutes hard to stand. The wide stance puts more of the work on your glutes and inner thighs.'},
+  bssH:{inc:5,max:15,start:0,n:'Bulgarian split squat',tip:'Back foot on the couch, front foot about 2 feet ahead. Lean your chest slightly forward and lower straight down until your back knee nearly touches the floor. Push through your front heel. Leaning forward = more glutes. Do bodyweight until it feels steady, then hold 5s or 10s.'},
+  bridgeH:{inc:5,max:15,start:15,n:'Dumbbell glute bridge',tip:'Lie on your back on the mat, knees bent, feet flat. Rest a dumbbell on your hip bones (towel underneath). Drive through your heels to lift your hips, squeeze 2 sec at the top, lower slowly.'},
+  revcrunch:{n:'Reverse crunch',tip:'Lie on your back, knees bent at 90° in the air. Use your lower abs to curl your hips off the mat toward your chest, then lower slowly. Small, controlled movement. No swinging.'},
+  sideplank:{n:'Side plank',tip:'Lie on your side, elbow under your shoulder. Lift your hips so your body is a straight line. Dropping your bottom knee to the floor is fine to start. Do the time on each side.'},
+  bentrowH:{inc:5,max:15,start:10,n:'Bent-over dumbbell row',tip:'A dumbbell in each hand, hinge forward at your hips with a flat back (like an RDL position). Pull both dumbbells toward your hips, squeeze your shoulder blades together, lower slowly.'},
+  arnoldH:{inc:5,max:15,start:5,n:'Arnold press',tip:'Start with dumbbells at your chin, palms facing you. As you press up, rotate your palms to face forward. Reverse on the way down. Seated is easier to keep strict.'},
+  hammerH:{inc:5,max:15,start:10,n:'Hammer curl',tip:'Palms face each other the whole time, like holding hammers. Elbows pinned at your sides, lower over 2–3 sec.'},
+  trikickH:{inc:5,max:15,start:5,n:'Tricep kickback',tip:'Hinge forward with a flat back, upper arms pinned to your sides. Straighten your elbows to push the dumbbells back, squeeze 1 sec, then bend. Only your forearms move.'},
   // ---- gym ----
+  smithsq:{inc:10,n:'Smith machine squat',tip:'Feet shoulder-width and a little in front of the bar, toes slightly out. Sit back and down to at least parallel, then drive through your whole foot. Feet forward + deep = more glutes. Start with just the bar to learn it.'},
+  sumo:{inc:5,n:'Sumo dumbbell squat',tip:'Wide stance, toes out. Hold one heavy dumbbell between your legs and sit straight down, knees pushed out. Squeeze your glutes to stand. Stand on two plates or steps to go deeper once it feels easy.'},
+  lylcurl:{inc:5,n:'Lying leg curl',tip:'Lie face down, pad just above your heels. Keep your hips pressed into the pad, curl up, and lower over 3 sec.'},
+  mshp:{inc:5,n:'Machine shoulder press',tip:'Handles at shoulder height, back flat on the pad. Press up without locking out hard, lower with control.'},
+  mchest:{inc:5,n:'Machine chest press',tip:'Handles at mid-chest. Press out, then let them come back slowly until you feel a stretch in your chest.'},
+  ohtri:{inc:5,n:'Overhead cable tricep extension',tip:'Rope on a cable, face away from the machine, rope behind your head. Keep your elbows pointing forward and straighten your arms overhead.'},
+  bentrow:{inc:5,n:'Bent-over dumbbell row',tip:'Hinge forward with a flat back, pull both dumbbells to your hips, squeeze your shoulder blades, lower slowly.'},
   gsquat:{inc:5,n:'Goblet squat',tip:'Hold one dumbbell at your chest and squat between your knees with your chest tall. If you outgrow the dumbbells, switch to the Smith machine squat.'},
   hipthrust:{inc:10,n:'Hip thrust (machine or Smith)',tip:'Upper back on the bench, feet a little wider than hips with toes slightly out. Tuck your chin and ribs, drive your hips up, and squeeze your glutes hard at the top. Don\'t arch your lower back to get higher.'},
   rdl:{inc:5,n:'Dumbbell Romanian deadlift',tip:'Soft knees. Push your hips back with a flat back until you feel a stretch in your hamstrings, then squeeze your glutes to stand.'},
@@ -591,6 +611,11 @@ Object.assign(EX,{squat:{n:'Bodyweight squats',tip:''},row:{n:'Dumbbell rows',ti
 
 const PAIR=(src,a='Start',b='End')=>[[`img/${src}-0.jpg`,a],[`img/${src}-1.jpg`,b]];
 const IMG = {
+  pauseSquatH:PAIR('Goblet_Squat','Stand tall','Hold 2 sec at the bottom'), sumoH:PAIR('Plie_Dumbbell_Squat','Wide stance, toes out','Sit down, knees out'), bssH:PAIR('Split_Squat_with_Dumbbells','Back foot on couch','Lower straight down'),
+  bridgeH:PAIR('Butt_Lift_Bridge','Start','Squeeze at the top'), revcrunch:PAIR('Reverse_Crunch'), sideplank:PAIR('Side_Bridge','Start','Hips up'), bentrowH:PAIR('Bent_Over_Two-Dumbbell_Row','Hinge, flat back','Pull to hips'),
+  arnoldH:PAIR('Arnold_Dumbbell_Press','Palms facing you','Rotate + press'), hammerH:PAIR('Hammer_Curls'), trikickH:PAIR('Tricep_Dumbbell_Kickback','Bent','Straighten + squeeze'),
+  smithsq:PAIR('Smith_Machine_Squat'), sumo:PAIR('Plie_Dumbbell_Squat','Wide stance','Sit down, knees out'), lylcurl:PAIR('Lying_Leg_Curls'), mshp:PAIR('Machine_Shoulder_Military_Press'),
+  mchest:PAIR('Leverage_Chest_Press'), ohtri:PAIR('Cable_Rope_Overhead_Triceps_Extension'), bentrow:PAIR('Bent_Over_Two-Dumbbell_Row','Hinge, flat back','Pull to hips'),
   gsquatH:PAIR('Goblet_Squat'), hthrustH:PAIR('Barbell_Hip_Thrust','Start (dumbbell on hips)','Top: squeeze'), revlunge:PAIR('Dumbbell_Rear_Lunge','Start','Step back + lower'),
   sideabd:[['img/sidelying_abduction.svg','Lift top leg, toes forward']], rdlH:PAIR('Stiff-Legged_Dumbbell_Deadlift','Stand tall','Hips back, flat back'),
   stepup:PAIR('Dumbbell_Step_Ups','Start','Stand all the way up'), sglbridge:PAIR('Single_Leg_Glute_Bridge','Start','Top'), kickback:PAIR('Glute_Kickback','Start','Heel to ceiling'),
@@ -655,7 +680,82 @@ function workoutFor(date){
   const L=runLevelAt(date), R=RUN_LEVELS[L], mins=10+Math.round(R.n*(R.run+R.walk)/60);
   return {...w,title:(isGym(date)?'Gym · ':'')+'Walk-run intervals',sub:`~${mins} min · jog slowly, walk to recover. Stamina builds fast with this.`,items:w.items.map(it=>CARDIO_KEYS.includes(it[0])?['runint',runDose(L)]:it),runSwap:true};
 }
+const PROG2='2026-12-20';
+const monOf=d=>addDays(d,-((parse(d).getDay()+6)%7));
+// program week counted from Mon Dec 21 (week 1), +1 every Monday
+function progWeek(date){ return Math.floor(diffDays('2026-12-21',monOf(date))/7)+1; }
+function phaseWeek(date){ const st=S.settings, ps=[null,st.start,st.campus,st.push][phaseOf(date)]; if(!ps) return 1; return Math.floor(diffDays(monOf(ps),monOf(date))/7)+1; }
+const WEEK_NOTES={
+  1:'New program: squats twice a week (Mon + Fri) for glute shape, 3 sets on your main lifts.',
+  2:'A bit harder: +1 set on accessories, slow 3-sec lowering on squats, finisher goes to 3 rounds, walks +5 min.',
+  3:'A bit harder: 4 sets on squats + hip thrusts. New variations: pause squats, Bulgarian split squats, Arnold press.',
+  4:'Gym week 1: same exercises, new equipment. Go lighter than you think while you learn the machines.',
+  5:'A bit harder: +1 set on accessories, cardio +5 min.',
+  6:'A bit harder: 4 sets on squats + hip thrusts. Squats move to the Smith machine.',
+  7:'A bit harder: +1 finisher round, cardio +5 min.',
+  8:'Push phase: heavier 8–10 rep sets, interval day, active Thursdays.',
+  9:'A bit harder: +1 finisher round, +1 interval.',
+  10:'A bit harder: +1 set on glute accessories, +1 interval.',
+  11:'A bit harder: +1 finisher round, +1 interval.',
+  12:'Final full week: 10 intervals. Finish strong.',
+};
 function baseWorkout(date){
+  if(date < PROG2) return legacyWorkout(date);
+  const dow = parse(date).getDay();
+  if(date > S.settings.goalDate) return {title:'Goal date passed 🎉',items:[],rest:true,sub:'Keep the habits going. Update the goal date in Settings if you want to continue.'};
+  const G=Math.max(1,progWeek(date)), alt=G%2===1, blk=Math.floor((G-1)/2)%2===0;   // alt flips weekly (accessories), blk flips every 2 weeks (main lifts)
+  const stretch={title:'Rest + stretch',items:[['roll','10 min']],rest:true};
+  const note=WEEK_NOTES[G]||'';
+  if(!isGym(date)){
+    // home: G 1..3
+    const M=G>=3?4:3, A=G>=2?3:2, fin=G>=2?3:2, tempo=G>=2?' · 3 sec down':'';
+    const walkT=Math.min(40,20+5*G), walkS=Math.min(45,25+5*G), plank=Math.min(45,25+5*G);
+    const squatA = blk?['gsquatH',`${M} × 10–12${tempo}`]:['pauseSquatH',`${M} × 8–10 · 2 sec pause`];
+    const LA=[squatA,['hthrustH',`${M} × 12–15`],alt?['revlunge',`${A} × 8–10 / side`]:['bssH',`${A} × 8–10 / side`],alt?['sideabd',`${A} × 15–20 / side`]:['frog',`${A} × 20–30`],alt?['bike',`${A} × 15 / side`]:['revcrunch',`${A} × 10–15`],['homefin',`${fin} rounds`],['roll','5 min']];
+    const LB=[['rdlH',`${M} × 10–12`],['sumoH',`${A} × 12–15${tempo}`],alt?['stepup',`${A} × 8–10 / side`]:['bssH',`${A} × 8–10 / side`],alt?['sglbridge',`${A} × 10–12 / side`]:['bridgeH',`${A} × 12–15`],['kickback',`${A} × 12–15 / side`],alt?['plank',`2 × ${plank} sec`]:['sideplank',`2 × ${Math.round(plank*0.6)} sec / side`],['homefin',`${fin} rounds`],['roll','5 min']];
+    const UP=[blk?['rowH',`${M} × 10–12 / side`]:['bentrowH',`${M} × 10–12`],['incpush',`${A} × 6–10${G>=3?' · lower surface':''}`],blk?['ohpH',`${A} × 10–12`]:['arnoldH',`${A} × 10–12`],['latraise',`${A} × 12–15`],alt?['curlH',`${A} × 10–12`]:['hammerH',`${A} × 10–12`],alt?['triH',`${A} × 10–12`]:['trikickH',`${A} × 12–15`],alt?['deadbug',`${A} × 8 / side`]:['birddog',`${A} × 8 / side`],['roll','5 min']];
+    const sub=`~${25+5*(G-1)} min · rest 60–90 sec · ${EFFORT}`;
+    const map={
+      1:{title:'Home · Lower body (glutes + quads)',items:LA,sub},
+      2:{title:'Walk day',items:[['walk',`${walkT} min`]],sub:'Easy cardio. Brisk enough that you can talk but not sing.'},
+      3:{title:'Home · Upper body + abs',items:UP,sub},
+      4:{title:'Rest day',items:[['walk','optional 15–20 min easy']],rest:true,sub:'Recovery counts. An easy walk is a bonus.'},
+      5:{title:'Home · Lower body (glutes + hamstrings)',items:LB,sub},
+      6:{title:'Longer walk',items:[['walk',`${walkS} min`]],sub:'Put on a podcast and go.'},
+      0:{...stretch,sub:'Stretch on your mat and get ready for the week.'},
+    };
+    return {...map[dow],note};
+  } else if(phaseOf(date)===2){
+    const g=G-3; // 1..4
+    const M=g>=3?4:3, A=g>=2?3:2, cmin=Math.min(40,20+5*g), fin=g>=4?2:g>=3?1:0;
+    const squat = g<=2?['gsquat',`${M} × 10–12 · 3 sec down`]:['smithsq',`${M} × 8–10`];
+    const finL = fin?[['finL',`${fin} round${fin>1?'s':''}`]]:[];
+    const map={
+      1:{title:'Gym · Lower A (glutes + quads)',items:[squat,['hipthrust',`${M} × 10–12`],['rdl',`${A} × 10–12`],alt?['kickcable',`${A} × 12–15 / side`]:['backext',`${A} × 12–15`],['abdm',`${A} × 15–20`],alt?['bike',`${A} × 15 / side`]:['revcrunch',`${A} × 12–15`],...finL],sub:`~45 min · rest 1–2 min · ${EFFORT}`},
+      2:{title:'Gym · Cardio + abs',items:[['incline',`${cmin} min`],['deadbug',`${A} × 8 / side`],['bike',`${A} × 15 / side`],['plank','2 × 30–45 sec']],sub:'Steady pace, not a sprint.'},
+      3:{title:'Gym · Upper body',items:[['lat',`${M} × 10–12`],alt?['crow',`${A} × 10–12`]:['bentrow',`${A} × 10–12`],blk?['dbohp',`${A} × 10–12`]:['mshp',`${A} × 10–12`],['latraise',`${A} × 12–15`],alt?['incdb',`${A} × 10–12`]:['mchest',`${A} × 10–12`],alt?['dbcurl',`${A} × 12`]:['hammerH',`${A} × 12`],alt?['push',`${A} × 12`]:['ohtri',`${A} × 12`]],sub:`~45 min · ${EFFORT}`},
+      4:{title:'Rest day',items:[['walk','optional 20 min']],rest:true,sub:'Walking to class counts.'},
+      5:{title:'Gym · Lower B (glutes + hamstrings)',items:[['hipthrust',`${A} × 15–20 · lighter`],alt?['bss',`${A} × 8–10 / side`]:['sumo',`${A} × 12–15`],alt?['lcurl',`${A} × 10–12`]:['lylcurl',`${A} × 10–12`],alt?['backext',`${A} × 12–15`]:['kickcable',`${A} × 12–15 / side`],['abdm',`${A} × 20–25`],alt?['plank','2 × 30–45 sec']:['sideplank','2 × 30 sec / side']],sub:`~45 min · ${EFFORT}`},
+      6:{title:'Gym · Cardio',items:[['cardio',`${cmin+5} min`]],sub:'Pick whatever machine you like.'},
+      0:{...stretch,sub:'Stretch, plan your meals, go to bed early.'},
+    };
+    return {...map[dow],note};
+  } else {
+    const g=Math.max(1,G-7); // 1..5
+    const rounds=Math.min(10,5+g), fin=Math.min(6,2+g), A=g>=3?4:3;
+    const map={
+      1:{title:'Push · Lower A (glutes + quads)',items:[['hipthrust','4 × 8–10 · heavier'],blk?['smithsq','4 × 8–10']:['smithsq','4 × 6–8 · 2 sec pause'],['rdl','3 × 8–10'],alt?['kickcable',`${A} × 12–15 / side`]:['backext',`${A} × 12–15`],['abdm',`${A} × 20`],['finL',`${fin} rounds`]],sub:`~50 min · rest 2 min on the first 3 · ${EFFORT}, 1–2 on the last set`},
+      2:{title:'Push · Intervals + abs',items:[['intervals',`5 min warm-up · ${rounds} × (1 min hard / 1 min easy) · 5 min cool-down`],['deadbug','3 × 10 / side'],alt?['bike','3 × 20 / side']:['revcrunch','3 × 15'],['plank','3 × 45 sec']],sub:`~${10+rounds*2+10} min · this is the big fat-burn day`},
+      3:{title:'Push · Upper body',items:[['lat','4 × 8–10'],alt?['crow','3 × 10']:['bentrow','3 × 10'],blk?['dbohp','3 × 8–10']:['mshp','3 × 8–10'],['latraise','4 × 12–15'],alt?['incdb','3 × 10']:['mchest','3 × 10'],alt?['dbcurl','3 × 12']:['hammerH','3 × 12'],alt?['push','3 × 12']:['ohtri','3 × 12'],['finU',`${Math.max(3,fin-1)} rounds`]],sub:`~50 min · ${EFFORT}`},
+      4:{title:'Active recovery',items:[['incline',`${Math.min(40,25+5*g)} min · easy pace`]],sub:'Not a rest day in this phase. Easy pace, but you still go.'},
+      5:{title:'Push · Lower B (glutes + hamstrings)',items:[['hipthrust','3 × 12–15'],['bss','3 × 8–10 / side · hold dumbbells'],['sumo',`3 × 12–15`],alt?['lcurl','3 × 10–12']:['lylcurl','3 × 10–12'],['backext',`${A} × 12–15`],['abdm',`${A} × 25`],['finF',`${fin+1} rounds`]],sub:`~55 min · ${EFFORT}`},
+      6:{title:'Long cardio',items:[['cardio',`${Math.min(50,35+5*g)} min`]],sub:'Steady pace. Put on a show and go.'},
+      0:{...stretch,sub:'Full rest. Recovery is when your body actually changes.'},
+    };
+    return {...map[dow],note};
+  }
+}
+function legacyWorkout(date){
   const dow = parse(date).getDay();
   if(date < S.settings.start) return {title:'Before plan start',items:[],rest:true,sub:'Your plan starts '+fmt(S.settings.start)+'.'};
   if(date > S.settings.goalDate) return {title:'Goal date passed 🎉',items:[],rest:true,sub:'Keep the habits going. Update the goal date in Settings if you want to continue.'};
@@ -755,7 +855,7 @@ function renderToday(){
   const d = day(cur), wo = workoutFor(cur), t = todayISO();
   const rel = cur===t?'Today':cur===addDays(t,-1)?'Yesterday':cur===addDays(t,1)?'Tomorrow':DOW[parse(cur).getDay()];
   $('dateLabel').textContent = `${rel} · ${parse(cur).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`;
-  const P=phaseOf(cur); const ph = P===0?'':P===1?`Phase 1 · Home · Week ${phase1Week(cur)}`:P===2?`Phase 2 · Gym · Week ${phase2Week(cur)}`:`Phase 3 · Push · Week ${phase3Week(cur)}`;
+  const P=phaseOf(cur), PW=cur>=PROG2?phaseWeek(cur):[0,phase1Week(cur),phase2Week(cur),phase3Week(cur)][P]; const ph = P===0?'':`${['','Phase 1 · Home','Phase 2 · Gym','Phase 3 · Push'][P]} · Week ${PW}`;
   $('phaseLabel').innerHTML = ph?`<span class="pill ${isGym(cur)?'good':''}">${ph}</span>`:'';
   $('dayTitle').textContent = wo.title;
   $('daySub').textContent = wo.sub||'';
@@ -769,6 +869,7 @@ function renderToday(){
   }
   const si = diffDays(S.settings.start,cur);
   if(si>=0 && si%14===0 && cur<=S.settings.goalDate) b += `<div class="banner"><b>Photo day.</b> Take a front and side photo in the same spot and lighting as last time. It shows face and waist changes better than the scale does.</div>`;
+  if(wo.note && (dow===1 || dow===2)) b += `<div class="banner"><b>📈 This week:</b> ${wo.note.replace(/^A bit harder: /,'a bit harder, with ')}</div>`;
   if(cur===S.settings.push) b += `<div class="banner"><b>Push phase starts today.</b> You've got 5 weeks left. The workouts get heavier and longer, and you get one fewer rest day. You're ready for it.</div>`;
   if(cur===S.settings.campus) b += `<div class="banner"><b>Gym phase starts today.</b> Go lighter than you think for the first week while you learn the machines.</div>`;
   $('banners').innerHTML = b;
@@ -821,7 +922,8 @@ function repsRow(k,dose,d){
   return `<div class="repsrow"><span class="sub">Reps</span>${boxes}</div>${histLine(k)}`;
 }
 // home and gym versions of the same lift share history
-const LIFT_FAM={gsquat:['gsquatH'],gsquatH:['gsquat'],rdl:['rdlH'],rdlH:['rdl'],dbohp:['ohpH'],ohpH:['dbohp'],dbcurl:['curlH'],curlH:['dbcurl'],hipthrust:['hthrustH'],hthrustH:['hipthrust'],pushup:['incpush'],incpush:['pushup']};
+const FAMS=[['gsquatH','pauseSquatH','gsquat'],['sumoH','sumo'],['bssH','bss'],['rdlH','rdl'],['ohpH','arnoldH','dbohp'],['curlH','hammerH','dbcurl'],['triH','trikickH'],['hthrustH','hipthrust','bridgeH'],['incpush','pushup'],['rowH','bentrowH','bentrow'],['lcurl','lylcurl'],['dbohp','mshp'],['incdb','mchest'],['push','ohtri']];
+const LIFT_FAM={}; FAMS.forEach(f=>f.forEach(k=>{ LIFT_FAM[k]=[...new Set([...(LIFT_FAM[k]||[]),...f.filter(x=>x!==k)])]; }));
 function liftHist(k,before,fam){
   const keys=fam?[k,...(LIFT_FAM[k]||[])]:[k], out=[];
   for(const dt of Object.keys(S.days)) if(dt<before && S.days[dt].lift) for(const kk of keys){ const L=S.days[dt].lift[kk];
@@ -849,6 +951,7 @@ function openLiftHist(k){
 function suggestionFor(k){ return suggestion(k); }
 function suggestion(k){
   const h=liftHist(k,cur), inc=EX[k].inc||5, mx=isGym(cur)?null:EX[k].max;
+  if(!h.length){ const fh=liftHist(k,cur,true).find(x=>x.key!==k && x.wt!==''&&x.wt!=null && +x.wt>0); if(fh) return {t:`New variation. Last ${EX[fh.key].n.toLowerCase()} was ${fh.wt} lb, so start around ${fh.wt} lb.`,up:false,next:+fh.wt}; }
   if(!h.length) return EX[k].start!=null && !isGym(cur) ? {t: EX[k].start?`Start with ${EX[k].start} lb. The last 2 reps should feel hard.`:'Start with bodyweight (type 0). Add 5s once it feels easy.',up:false,next:EX[k].start||''} : {t:'First time: pick a weight where the last 2 reps feel hard.',up:false};
   const a=h[0], b=h[1];
   if(hitTop(a) && a.wt!=='' && a.wt!=null){
@@ -988,14 +1091,13 @@ function coachNotes(){
   if(hr>=14 && hr<19 && oz<30) out.push({ic:'💧',h:`It's ${hr>12?hr-12:hr}pm and you've had ${oz} oz of water.`,t:'Your first Owala should be about done by now. Take some big sips. Water is the fastest way to cut face puffiness.'});
   else if(hr>=19 && oz<60) out.push({ic:'💧',h:`Only ${oz} of 80 oz today.`,t:'Refill your Owala and get at least half of it down before bed.'});
   const T=totals(d);
-  if(hr>=19 && !T.k && !T.p) out.push({ic:'🍽️',h:'No food logged today.',t:'Log what you ate. Even rough estimates help, and the Plate estimate tab makes your dad\'s cooking quick to log.'});
+  if(hr>=19 && !T.k && !T.p) out.push({ic:'🍽️',h:'No food logged today.',t:'Tell the coach at the top what you ate, or snap a photo of your plate with 📷. Rough is fine.'});
   else if(hr>=19 && T.p < S.settings.prot-25) out.push({ic:'🍗',h:`Protein is at ${Math.round(T.p)} g of ${S.settings.prot}.`,t:'Close the gap tonight with Greek yogurt, eggs, cottage cheese or a shake.'});
   else if(T.k > S.settings.cal+250) out.push({ic:'🛑',h:`You're at ${Math.round(T.k)} calories today.`,t:'That\'s past your target. Kitchen\'s closed for tonight. Have water or tea if you get hungry.'});
   const res=(d.snacks||[]).filter(x=>x.outcome==='resisted').length;
   if(res) out.push({win:1,ic:'🧠',h:`You beat ${res} craving${res>1?'s':''} today.`,t:'That habit is changing your body more than any workout.'});
   if(parse(t).getDay()==S.settings.weighDay && !S.weights.find(w=>w.date===t) && hr>=11) out.push({ic:'⚖️',h:'You haven\'t logged a weigh-in yet.',t:'Weigh in tomorrow morning instead. Skipping the scale doesn\'t change the number.'});
   { const ar=adaptiveRecs().filter(r=>!r.win && r.p<=3)[0]; if(ar) out.push({ic:ar.ic,h:ar.h,t:ar.t}); }
-  if(hr<14){ const yt=tipsFor(addDays(t,-1)).filter(x=>!x.win && x.ic!=='📝')[0]; if(yt) out.push({ic:'💡',h:'From yesterday: '+yt.h,t:yt.t}); }
   // wins
   const st=streak();
   if(c && c.n===c.total && !c.rest) out.push({win:1,ic:'🔥',h:'Today\'s workout is done.',t: st>1?`That's ${st} sessions in a row. Keep it going.`:'Proud of you. Now drink your water and get your protein in.'});
@@ -1197,7 +1299,7 @@ function mealChips(sel){ return ''; }
 function openAdd(tab='search', meal){
   sheetState={mode:'add',meal:meal||defaultMeal(),tab};
   openSheet('Add food', `${mealChips(sheetState.meal)}
-    <div class="seg" id="addTabs"><button data-tab="search">Search</button><button data-tab="scan">Scan</button><button data-tab="photo">Photo</button><button data-tab="plate">Plate</button><button data-tab="custom">Custom</button></div>
+    <div class="seg" id="addTabs"><button data-tab="search">Search</button><button data-tab="scan">Scan</button><button data-tab="plate">Plate</button><button data-tab="custom">Custom</button></div>
     <div id="addPane"></div>`);
   showAddTab(tab);
 }
@@ -1663,9 +1765,7 @@ function renderTips(){
   else if(cur===t && new Date().getHours()<19) pre='<div class="hint" style="margin:0 0 6px">Based on today so far. These get more accurate after 7pm, once most of today is logged.</div>';
   const tips=tipsFor(src);
   box.innerHTML = pre + (tips.length?tips.map(x=>`<div class="tip"><span class="ic">${x.ic}</span><div><b>${esc(x.h)}</b> ${esc(x.t)}</div></div>`).join(''):'<div class="sub">No tips for this day.</div>') +
-    ((S.settings.aiKey||'').trim()?`<button class="ghost" id="aiCoach" style="width:100%;margin-top:10px">✨ Ask the AI coach about this week</button><div id="aiCoachOut"></div>`:'<div class="hint">Add an AI key in Settings to also get personal coaching based on your whole week.</div>') + '<button class="ghost" id="askCoach" style="width:100%;margin-top:8px">💬 Ask the coach a question</button>';
-  $('askCoach').onclick=()=>show('coach');
-  const b=$('aiCoach'); if(b) b.onclick=runAICoach;
+    '';
 }
 function weekSummary(end){
   const rows=[];
@@ -2005,7 +2105,7 @@ function renderChat(){
 function renderQuick(){
   const out=$('qOut'); if(!out) return;
   const hasKey=!!(S.settings.aiKey||'').trim();
-  $('qIn').placeholder = hasKey ? (cur===todayISO()?'Log a meal or ask anything…':`Log something for ${fmt(cur)}…`) : 'Add your AI key in Settings to log by chatting';
+  $('qIn').placeholder = hasKey ? (cur===todayISO()?'Log a meal or ask anything…':`Log something for ${fmt(cur)}…`) : 'Add an AI key in Settings';
   $('qIn').disabled=!hasKey; $('qSend').disabled=!hasKey||chatBusy;
   $('qThumb').innerHTML=qPending?`<img src="${qPending}" alt="attached photo"> <button class="ghost" id="qUnattach" style="padding:4px 10px">✕</button>`:'';
   if($('qUnattach')) $('qUnattach').onclick=()=>{ qPending=null; renderQuick(); };
