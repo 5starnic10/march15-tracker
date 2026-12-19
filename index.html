@@ -286,7 +286,6 @@ nav button.on{color:var(--accent);font-weight:700}
       <div class="progressbar"><i id="waterBar"></i></div>
       <div class="hint" id="waterPace" style="margin-top:8px"></div>
       <div class="water" id="water"></div>
-      <div class="row between" style="margin-top:8px"><button class="ghost" id="cupBtn" style="padding:8px 12px">+1 cup (other drink)</button><span class="sub" id="waterExtra"></span></div>
       <div class="hint">Tap the bottle for ¼ (10 oz, 1¼ cups). Your Owala is 40 oz, or 5 cups. Two fills is the 80 oz (10 cups) goal. You can also tell the coach "I drank half my Owala."</div>
     </div>
     <div class="card stat" style="margin-top:10px">
@@ -493,7 +492,7 @@ nav button.on{color:var(--accent);font-weight:700}
         <label class="ghost" style="display:inline-flex;align-items:center">Import backup<input id="importFile" type="file" accept=".json,application/json" style="display:none"></label>
       </div>
     </div>
-    <div class="hint" style="margin-top:14px">App version 12 · run intervals, lift history, chat logging</div>
+    <div class="hint" style="margin-top:14px">App version 12.1 · run intervals, lift history, chat logging</div>
     <h2>Install on your phone</h2>
     <div class="card sub" style="line-height:1.5">On iPhone, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b>. It opens full-screen and works offline.</div>
   </section>
@@ -534,6 +533,7 @@ const diffDays = (a,b) => Math.round((parse(b)-parse(a))/864e5);
 const todayISO = () => iso(new Date());
 const DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 let cur = todayISO(); let lastToday = cur;
+if(!S.settings.migWater19){ const D=S.days['2026-12-19']; if(D){ D.bottles={owala:0,stanley:0}; D.water=0; delete D.waterExtra; } S.settings.migWater19=true; save(); }
 if(!S.settings.migRun19){ S.swaps=S.swaps||{}; if(!S.swaps['2026-12-19']) S.swaps['2026-12-19']='run'; S.settings.migRun19=true; save(); }
 function rollToday(){ const t=todayISO(); if(t!==lastToday){ if(cur===lastToday) cur=t; lastToday=t; return true; } return false; }
 
@@ -711,7 +711,7 @@ const fmt = s => parse(s).toLocaleDateString(undefined,{month:'short',day:'numer
 function day(date){ const d = S.days[date] || (S.days[date]={done:{},water:0,protein:'',cal:'',sleep:'',note:''}); d.lift=d.lift||{}; d.food=d.food||[]; d.snacks=d.snacks||[]; return d; }
 const BOTTLES=[{id:'owala',n:'Owala',oz:40,col:'#3aa6a0'},{id:'stanley',n:'Stanley',oz:40,col:'#5b9bd5'}];
 const WATER_GOAL=80;
-function waterOz(d){ if(!d) return 0; const extra=+d.waterExtra||0; if(d.bottles) return BOTTLES.reduce((a,b)=>a+(d.bottles[b.id]||0)*b.oz/4,0)+extra; return Math.round((d.water||0)*8.45)+extra; }
+function waterOz(d){ if(!d) return 0; if(d.bottles) return BOTTLES.reduce((a,b)=>a+(d.bottles[b.id]||0)*b.oz/4,0); return Math.round((d.water||0)*8.45); }
 const CUP=8;
 function cupsTxt(oz){ const q=Math.round(oz/CUP*4)/4, w=Math.floor(q), f=q-w; const fr=f===.25?'¼':f===.5?'½':f===.75?'¾':''; return (w||!fr?w:'')+fr; }
 function bottlesUsed(d){ const u=S.settings.bottlesUsed||['owala']; return BOTTLES.filter(b=>u.includes(b.id) || (d&&d.bottles&&(d.bottles[b.id]||0)>0)); }
@@ -1067,9 +1067,7 @@ function renderWater(d){
       : `<span class="pill">Behind by ${cupsTxt(should-oz)} cups</span> You should be near ${should} oz by now. Drink ${should-oz>=10?'a quarter bottle':'a few big sips'} right now, then keep it in sight.`;
   } else if(oz>=WATER_GOAL) pace='<span class="pill good">Goal hit ✓</span> Nice. Water helps with face puffiness and cravings.';
   $('waterPace').innerHTML=pace;
-  $('waterExtra').textContent = (+d.waterExtra||0) ? `+${cupsTxt(d.waterExtra)} cup${d.waterExtra>8?'s':''} from other drinks` : '';
 }
-$('cupBtn').onclick=()=>{ const d=day(cur); d.waterExtra=(+d.waterExtra||0)+CUP; save(); renderToday(); toast('+1 cup', ()=>{ d.waterExtra=Math.max(0,(+d.waterExtra||0)-CUP); save(); renderToday(); }); };
 $('water').addEventListener('click',e=>{
   const b=e.target.closest('[data-bottle]'); if(!b) return;
   const d=day(cur); let q=+b.dataset.q;
@@ -1951,7 +1949,7 @@ OPEN CONVERSATION: she can ask you anything (fitness, food, cravings, sleep, mot
 Safety: no medical diagnoses; never recommend under 1,200 kcal/day, fasting, purging or extreme methods; spot reduction isn't real (be honest but encouraging). Only suggest exercises she can do with her equipment. If she seems to be struggling emotionally or mentions disordered eating, be kind and suggest talking to someone (NC State Counseling Center).
 LOGGING (she loves this, make it effortless): actions you include are applied AUTOMATICALLY to ${date===todayISO()?'today':'the date '+date} and she can undo them.
 - log_food: whenever she says she ate/is eating/drank something with calories, or sends a food photo. Estimate realistic portions (home cooking includes oil; her dad cooks). One item per distinct food.
-- log_water_oz: when she says she drank water. Her Owala is 40 oz = 5 cups; "a quarter" = 10 oz, "half my Owala" = 20 oz, "finished my Owala" = whatever is left to make 40 for that fill (use 40 if unclear), 1 cup = 8 oz.
+- log_water_oz: when she says she drank water. Her Owala is 40 oz = 5 cups; "a quarter" = 10 oz, "half my Owala" = 20 oz, "finished my Owala" = whatever is left to make 40 for that fill (use 40 if unclear), 1 cup = 8 oz. Water is tracked in quarter-Owalas (10 oz), so round to the nearest 10 oz. Only plain water counts; don't log other drinks as water.
 - log_weight_lb: when she tells you her weigh-in.
 - log_lift: when she reports sets of an exercise in today's workout; "exercise" must be one of the keys listed in today.exercise_keys.
 After logging, reply briefly: confirm what you logged (e.g. "Logged ✓ ~260 cal, 15 g protein") and add ONE useful note (protein/calories left, a tip). Don't ask her to tap anything.
@@ -2055,7 +2053,7 @@ function applyActions(m,j,date){
   const d=day(date), A={date,foodIds:[],lifts:[]};
   m.food.forEach(x=>{ addEntry({name:x.name,amt:`💬 ${x.amount||'coach estimate'}`,src:'chat',k:+x.kcal||0,p:+x.protein_g||0,c:+x.carbs_g||0,f:+x.fat_g||0},true,date); A.foodIds.push(d.food[d.food.length-1].id); });
   const oz=Math.round(+j.log_water_oz||0);
-  if(oz>0 && oz<=200){ const used=bottlesUsed(d)[0]||BOTTLES[0], q=Math.floor(oz/10), rem=oz-q*10; if(q){ addWater(d,q,used.id); } if(rem){ d.waterExtra=(+d.waterExtra||0)+rem; } A.waterOz=oz; A.waterQ=q; A.waterRem=rem; A.waterB=used.id; }
+  if(oz>0 && oz<=200){ const used=bottlesUsed(d)[0]||BOTTLES[0], q=Math.max(1,Math.round(oz/10)); addWater(d,q,used.id); A.waterOz=q*10; A.waterQ=q; A.waterB=used.id; }
   const w=parseFloat(j.log_weight_lb);
   if(w>70 && w<400){ const prev=S.weights.find(x=>x.date===date)||null; S.weights=S.weights.filter(x=>x.date!==date); S.weights.push({date,w:Math.round(w*10)/10}); A.weight={w:Math.round(w*10)/10,prev}; }
   const wo=workoutFor(date), keys=Object.fromEntries(wo.items.map(([k,ds])=>[k,ds]));
