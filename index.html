@@ -495,7 +495,7 @@ nav button.on{color:var(--accent);font-weight:700}
         <label class="ghost" style="display:inline-flex;align-items:center">Import backup<input id="importFile" type="file" accept=".json,application/json" style="display:none"></label>
       </div>
     </div>
-    <div class="hint" style="margin-top:14px">App version 13 · weekly progression, squats, rotation</div>
+    <div class="hint" style="margin-top:14px">App version 13.1 · weekly progression, squats, rotation</div>
     <h2>Install on your phone</h2>
     <div class="card sub" style="line-height:1.5">On iPhone, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b>. It opens full-screen and works offline.</div>
   </section>
@@ -537,6 +537,7 @@ const todayISO = () => iso(new Date());
 const DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 let cur = todayISO(); let lastToday = cur;
 if(!S.settings.migWater19){ const D=S.days['2026-12-19']; if(D){ D.bottles={owala:0,stanley:0}; D.water=0; delete D.waterExtra; } S.settings.migWater19=true; save(); }
+if(!S.settings.migMove19){ S.swaps=S.swaps||{}; S.swaps['2026-12-22']='rest'; S.swaps['2026-12-24']='walkday'; S.settings.migMove19=true; save(); }
 if(!S.settings.migRun19){ S.swaps=S.swaps||{}; if(!S.swaps['2026-12-19']) S.swaps['2026-12-19']='run'; S.settings.migRun19=true; save(); }
 function rollToday(){ const t=todayISO(); if(t!==lastToday){ if(cur===lastToday) cur=t; lastToday=t; return true; } return false; }
 
@@ -674,6 +675,9 @@ function runSegments(L){ const R=RUN_LEVELS[L], seg=[{kind:'walk',lab:'Warm-up w
 const CARDIO_KEYS=['walk','incline','cardio'];
 function isRunDay(date){ const sw=(S.swaps||{})[date]; if(sw) return sw==='run'; return (S.settings.runDays||[]).includes(parse(date).getDay()); }
 function workoutFor(date){
+  const sw=(S.swaps||{})[date];
+  if(sw==='rest') return {title:'Rest day',items:[['roll','10 min']],rest:true,sub:'Moved rest day. Recover, stretch on your mat, and hit your water + protein.'};
+  if(sw==='walkday') return {title:'Walk day',items:[['walk','25 min']],sub:'Moved here from Tuesday. Brisk enough that you can talk but not sing.'};
   const w=baseWorkout(date);
   if(!w.items.some(([k])=>CARDIO_KEYS.includes(k)) || w.rest) return w;
   if(!isRunDay(date)) return w;
