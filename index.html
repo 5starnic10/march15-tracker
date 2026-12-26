@@ -417,12 +417,12 @@ nav button.on{color:var(--accent);font-weight:700}
   <!-- SETTINGS -->
   <section class="view" id="v-coach">
     <div class="row between" style="margin-top:6px"><h1 style="margin:0">Coach</h1><button class="ghost" id="chatClear" style="padding:8px 12px">New chat</button></div>
-    <div class="sub" style="margin-top:4px">Ask me anything, or tell me what you ate, drank or lifted and I'll log it for you. Every log can be undone.</div>
+    <div class="sub" style="margin-top:4px">Ask me anything, tell me what you ate, drank or lifted, or ask me to change your workouts. Everything I change can be undone.</div>
     <div id="chatLog"></div>
     <div class="chips" id="chatChips"></div>
     <div class="composer">
       <label class="navbtn" id="chatCam" aria-label="Attach a photo">📷<input type="file" accept="image/*" id="chatImg" style="display:none"></label>
-      <div style="flex:1;min-width:0"><div id="chatThumb"></div><textarea id="chatIn" rows="1" placeholder="Ask anything or log something…"></textarea></div>
+      <div style="flex:1;min-width:0"><div id="chatThumb"></div><textarea id="chatIn" rows="1" placeholder="Ask, log, or change your plan…"></textarea></div>
       <button class="primary" id="chatSend" aria-label="Send">↑</button>
     </div>
   </section>
@@ -495,7 +495,7 @@ nav button.on{color:var(--accent);font-weight:700}
         <label class="ghost" style="display:inline-flex;align-items:center">Import backup<input id="importFile" type="file" accept=".json,application/json" style="display:none"></label>
       </div>
     </div>
-    <div class="hint" style="margin-top:14px">App version 13.2 · weekly progression, squats, rotation</div>
+    <div class="hint" style="margin-top:14px">App version 14 · coach can edit your workouts</div>
     <h2>Install on your phone</h2>
     <div class="card sub" style="line-height:1.5">On iPhone, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b>. It opens full-screen and works offline.</div>
   </section>
@@ -611,6 +611,8 @@ const EX = {
 // keep old keys renderable for days logged before the program change
 Object.assign(EX,{squat:{n:'Bodyweight squats',tip:''},row:{n:'Dumbbell rows',tip:''},bridge:{n:'Glute bridges',tip:''},ohp:{n:'Shoulder press',tip:''},lunge:{n:'Reverse lunges',tip:''},curl:{n:'Bicep curls',tip:''},wallsit:{n:'Wall sit',tip:''},tri:{n:'Overhead tricep extension',tip:''},carry:{n:'Farmer carry',tip:''},lpress:{n:'Leg press',tip:''},wlunge:{n:'Walking lunges',tip:''},dbpress:{n:'Dumbbell chest press',tip:''}});
 
+function regCustomEx(){ Object.entries(S.customEx||{}).forEach(([k,v])=>{ if(!EX[k]) EX[k]={n:v.n,tip:v.tip||'',custom:true}; }); }
+regCustomEx();
 const PAIR=(src,a='Start',b='End')=>[[`img/${src}-0.jpg`,a],[`img/${src}-1.jpg`,b]];
 const IMG = {
   pauseSquatH:PAIR('Goblet_Squat','Stand tall','Hold 2 sec at the bottom'), sumoH:PAIR('Plie_Dumbbell_Squat','Wide stance, toes out','Sit down, knees out'), bssH:PAIR('Split_Squat_with_Dumbbells','Back foot on couch','Lower straight down'),
@@ -675,8 +677,25 @@ function runSegments(L){ const R=RUN_LEVELS[L], seg=[{kind:'walk',lab:'Warm-up w
   seg.push({kind:'walk',lab:'Cool-down walk',s:300}); return seg; }
 const CARDIO_KEYS=['walk','incline','cardio'];
 function isRunDay(date){ const sw=(S.swaps||{})[date]; if(sw) return sw==='run'; return (S.settings.runDays||[]).includes(parse(date).getDay()); }
+// ---- coach-made plan changes: S.swaps[date]={custom:{...}} (whole day), S.edits[date]=[ops], S.subs=[{ex,with,since}] ----
 function workoutFor(date){
+  let w=workoutFor0(date);
+  const subs=(S.subs||[]).filter(x=>date>=x.since && EX[x.with]);
+  const ed=(S.edits||{})[date]||[];
+  if(!subs.length && !ed.length) return w;
+  let items=w.items.map(it=>{ const s=subs.find(x=>x.ex===it[0]); return s?[s.with,s.dose||it[1]]:it; });
+  ed.forEach(o=>{
+    const i=items.findIndex(it=>it[0]===o.ex);
+    if(o.op==='remove' && i>=0) items.splice(i,1);
+    else if(o.op==='replace' && i>=0 && EX[o.with]) items[i]=[o.with,o.dose||items[i][1]];
+    else if(o.op==='dose' && i>=0) items[i]=[items[i][0],o.dose];
+    else if(o.op==='add' && EX[o.ex] && i<0){ const r=items.findIndex(it=>it[0]==='roll'); r>=0?items.splice(r,0,[o.ex,o.dose||'']):items.push([o.ex,o.dose||'']); }
+  });
+  return {...w,items,edited:true,rest:w.rest&&!items.some(([k])=>k!=='roll')};
+}
+function workoutFor0(date){
   const sw=(S.swaps||{})[date];
+  if(sw && typeof sw==='object' && sw.custom){ const c=sw.custom; return {title:c.title||'Workout',sub:c.sub||'',items:(c.items||[]).filter(([k])=>EX[k]),rest:!!c.rest,custom:true}; }
   if(sw==='xmas') return {title:'Christmas 🎄',items:[],rest:true,sub:'Day off. Your lower-body workout moved to Saturday.'};
   if(sw && typeof sw==='object' && sw.from){ const w=baseWorkout(sw.from), items=[...w.items]; if(sw.stretch && !items.some(([k])=>k==='roll')) items.push(['roll',sw.stretch]);
     return {...w,items,rest:false,sub:`${sw.why||'Moved from '+DOW[parse(sw.from).getDay()]+'.'} ${w.sub||''}`.trim()}; }
@@ -2031,6 +2050,14 @@ function mdLite(t){
   if(inList) out+='</ul>';
   return out.replace(/(<br>)+$/,'').replace(/(<br>){3,}/g,'<br><br>');
 }
+function planWindow(t){
+  const out=[]; for(let i=-3;i<=13;i++){ const d=addDays(t,i); if(d<S.settings.start||d>S.settings.goalDate) continue; const w=workoutFor(d), D=S.days[d]||{};
+    out.push({date:d,day:DOW[parse(d).getDay()],where:isGym(d)?'gym':'home',title:w.title,rest:!!w.rest,changed:!!((S.swaps||{})[d]||(S.edits||{})[d]),
+      items:w.items.map(([k,ds])=>`${k}: ${ds}`),done:i<=0?Object.keys(D.done||{}).filter(k=>D.done[k]).length:undefined}); }
+  return out;
+}
+const HOME_EX=['gsquatH','pauseSquatH','sumoH','bssH','hthrustH','bridgeH','revlunge','sideabd','rdlH','stepup','sglbridge','kickback','frog','rowH','bentrowH','incpush','pushup','ohpH','arnoldH','latraise','curlH','hammerH','triH','trikickH','plank','sideplank','birddog','bike','revcrunch','deadbug','homefin','roll','walk','runint'];
+function exCatalog(){ const o={home:{},gym:{},custom:{}}; Object.entries(EX).forEach(([k,v])=>{ (v.custom?o.custom:HOME_EX.includes(k)?o.home:o.gym)[k]=v.n; }); return o; }
 function chatContext(date){
   const st=S.settings, t=date||todayISO(), D=S.days[t]||{}, T=totals(D), wo=workoutFor(t), c=completion(t);
   const ws=[...S.weights].sort((a,b)=>a.date<b.date?-1:1).slice(-6);
@@ -2049,6 +2076,8 @@ function chatContext(date){
     run_level:`${runLevelAt(t)+1} of ${RUN_LEVELS.length}: ${runDose(runLevelAt(t))}`,
     smart_recommendations:adaptiveRecs().map(r=>r.h+' '+r.t),
     last_7_days:weekSummary(addDays(t,-1)),
+    schedule:planWindow(t),
+    exercise_catalog:exCatalog(),
     weigh_ins:ws
   };
 }
@@ -2060,8 +2089,17 @@ LOGGING (she loves this, make it effortless): actions you include are applied AU
 - log_water_oz: when she says she drank water. Her Owala is 40 oz = 5 cups; "a quarter" = 10 oz, "half my Owala" = 20 oz, "finished my Owala" = whatever is left to make 40 for that fill (use 40 if unclear), 1 cup = 8 oz. Water is tracked in quarter-Owalas (10 oz), so round to the nearest 10 oz. Only plain water counts; don't log other drinks as water.
 - log_weight_lb: when she tells you her weigh-in.
 - log_lift: when she reports sets of an exercise in today's workout; "exercise" must be one of the keys listed in today.exercise_keys.
+- plan_changes: when she asks to change her workouts (skip/move/swap days, make a day rest, swap or remove an exercise, change sets/reps, make it shorter/easier/harder, "my knee hurts", "I'm traveling", "I missed yesterday"). Applied automatically and undoable. Look at "schedule" (past 3 days + next 2 weeks, with exercise keys) and change only what's needed. Types:
+  {"type":"rest","date":"YYYY-MM-DD"}  make that day a rest day
+  {"type":"move","date":D,"from":F}  put F's current workout on D (pair it with a rest/move for F if F is in the future)
+  {"type":"swap_days","date":A,"with":B}  exchange two days' workouts
+  {"type":"custom_day","date":D,"title":"...","sub":"short note","items":[{"exercise":"key","dose":"3 × 10–12"}]}  build a whole new day
+  {"type":"replace","date":D,"exercise":"key","with":"key","dose":"optional"} / {"type":"remove","date":D,"exercise":"key"} / {"type":"add","date":D,"exercise":"key","dose":"..."} / {"type":"dose","date":D,"exercise":"key","dose":"..."}
+  {"type":"replace_always","exercise":"key","with":"key","since":D}  from D onward, everywhere (e.g. an exercise that hurts)
+  {"type":"run","date":D} / {"type":"reset","date":D}  walk→walk-run intervals / undo all changes on that day
+  Exercise keys must come from exercise_catalog (home keys on home days, gym keys on gym days). If nothing fits, invent one: {"exercise":"new","name":"Glute bridge march","tip":"one-sentence how-to","dose":"..."}. Keep her plan smart: glutes/squats stay twice a week, no heavy lower body on back-to-back days, at least 1 rest or easy day per week, scale to a beginner with low stamina. If the request is ambiguous, make your best sensible change and say what you did (she can undo). In the reply, list the new days briefly (e.g. "**Sat:** lower body · **Sun:** walk + stretch").
 After logging, reply briefly: confirm what you logged (e.g. "Logged ✓ ~260 cal, 15 g protein") and add ONE useful note (protein/calories left, a tip). Don't ask her to tap anything.
-Respond ONLY with JSON: {"reply":"message","log_food":[{"name":"short name","amount":"e.g. 1 cup","kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0}],"log_water_oz":0,"log_weight_lb":null,"log_lift":[{"exercise":"key","weight_lb":0,"reps":[10,10]}]}
+Respond ONLY with JSON: {"reply":"message","log_food":[{"name":"short name","amount":"e.g. 1 cup","kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0}],"log_water_oz":0,"log_weight_lb":null,"log_lift":[{"exercise":"key","weight_lb":0,"reps":[10,10]}],"plan_changes":[]}
 Use [] / 0 / null when there's nothing to log.
 
 Her current data (JSON): ${JSON.stringify(chatContext(date))}`;
@@ -2075,8 +2113,10 @@ function appliedHTML(m,i){
   if(A.waterOz) parts.push(`💧 +${A.waterOz} oz (${cupsTxt(A.waterOz)} cups)`);
   if(A.weight) parts.push(`⚖️ ${A.weight.w} lb`);
   (A.lifts||[]).forEach(l=>parts.push(`🏋️ ${esc(EX[l.k]?EX[l.k].n:l.k)}: ${esc(sessTxt(l.now))}`));
+  if(A.plan){ A.plan.days.forEach(x=>parts.push(`📅 <b>${DOW[parse(x.d).getDay()]} ${fmt(x.d)}</b>: ${esc(x.t)}${x.n?` · ${x.n} exercise${x.n>1?'s':''}`:''}`)); A.plan.always.forEach(t=>parts.push(`🔁 ${esc(t)}`)); }
   if(!parts.length) return '';
-  return `<div class="applied">${parts.map(p=>`<div>${p}</div>`).join('')}<div class="sub" style="margin-top:4px">✓ Logged to ${A.date===todayISO()?'today':fmt(A.date)} <button class="ghost" data-undo="${i}">Undo</button></div></div>`;
+  const only=A.plan && !(m.food||[]).length && !A.waterOz && !A.weight && !(A.lifts||[]).length;
+  return `<div class="applied">${parts.map(p=>`<div>${p}</div>`).join('')}<div class="sub" style="margin-top:4px">✓ ${only?'Plan updated':'Logged to '+(A.date===todayISO()?'today':fmt(A.date))} <button class="ghost" data-undo="${i}">Undo</button></div></div>`;
 }
 function msgHTML(m,i){
   if(m.role==='user') return `<div class="msg user">${m.img?`<img src="${m.img}" alt="your photo">`:''}${m.text?esc(m.text).replace(/\n/g,'<br>'):''}</div>`;
@@ -2089,7 +2129,7 @@ function chatChips(){
   const t=todayISO(), D=S.days[t]||{}, T=totals(D), c=[];
   if(S.settings.prot-T.p>30) c.push('How do I hit my protein today?');
   if(waterOz(D)<paceFrac()*WATER_GOAL-10) c.push('I drank half my Owala');
-  c.push('What should I eat for dinner?','How am I doing this week?','I ate ');
+  c.push('What should I eat for dinner?','Move tomorrow\'s workout','I ate ');
   if(isRunDay(t)) c.push('Any tips for my first run?');
   return c.slice(0,5);
 }
@@ -2100,7 +2140,7 @@ function renderChat(){
     log.innerHTML=`<div class="card" style="line-height:1.5"><b>One-time setup needed.</b><br>The coach uses an AI that needs your own key. It's free with Google Gemini and takes about 2 minutes.<button class="primary" id="chatSetup" style="width:100%;margin-top:12px">Set it up in Settings</button></div>`;
     $('chatSetup').onclick=()=>{ show('settings'); setTimeout(()=>$('aiKey').scrollIntoView({block:'center'}),100); };
   } else if(!msgs.length){
-    log.innerHTML=`<div class="msg assistant">Hey Nicole! 👋 Ask me anything at all, or just tell me what you ate, drank, or lifted and I'll log it for you. I can see today and your last week.</div>`;
+    log.innerHTML=`<div class="msg assistant">Hey Nicole! 👋 Ask me anything at all, or just tell me what you ate, drank, or lifted and I'll log it for you. I can also change your workouts: move or skip a day, swap an exercise, make a day shorter. Just say what you need.</div>`;
   } else log.innerHTML=msgs.map(msgHTML).join('');
   if(chatBusy) log.insertAdjacentHTML('beforeend','<div class="typing" id="chatTyping">Coach is typing…</div>');
   const chips=hasKey&&!msgs.length?chatChips():[];
@@ -2155,7 +2195,7 @@ async function chatRun(b64){
     S.chat.push({role:'error',text:e.message==='NOKEY'?'Add your AI key in Settings first.':e.message,ts:Date.now()});
   }
   chatBusy=false; chatSave(); renderChat(); chatScroll();
-  if(document.querySelector('#v-today.on')){ renderFood(); renderCoach(); renderWater(day(cur)); hints(); }
+  if(document.querySelector('#v-today.on')){ const lm=S.chat[S.chat.length-1]; if(lm&&lm.applied&&lm.applied.plan) renderToday(); else { renderFood(); renderCoach(); renderWater(day(cur)); hints(); } }
 }
 function applyActions(m,j,date){
   const d=day(date), A={date,foodIds:[],lifts:[]};
@@ -2171,8 +2211,39 @@ function applyActions(m,j,date){
     if(Array.isArray(l.reps)&&l.reps.length){ L.reps=l.reps.map(Number); if(pd){ L.sets=pd.sets; L.top=pd.top; } }
     if(!pd || (L.reps||[]).length>=pd.sets) d.done[k]=true;
     A.lifts.push({k,prev,prevDone,now:{...L}}); });
+  A.plan=applyPlan(Array.isArray(j.plan_changes)?j.plan_changes:[]);
   save();
-  if(A.foodIds.length||A.waterOz||A.weight||A.lifts.length) m.applied=A;
+  if(A.foodIds.length||A.waterOz||A.weight||A.lifts.length||A.plan) m.applied=A;
+}
+function applyPlan(chs){
+  if(!chs.length) return null;
+  S.swaps=S.swaps||{}; S.edits=S.edits||{}; S.subs=S.subs||[]; S.customEx=S.customEx||{};
+  const snap={swaps:JSON.parse(JSON.stringify(S.swaps)),edits:JSON.parse(JSON.stringify(S.edits)),subs:JSON.parse(JSON.stringify(S.subs)),customEx:JSON.parse(JSON.stringify(S.customEx))};
+  const okD=d=>typeof d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d>=addDays(todayISO(),-14) && d<=S.settings.goalDate;
+  const exk=(k,name,tip)=>{ if(k && EX[k] && k!=='new') return k; const n=String(name||k||'').trim(); if(!n) return null;
+    const hit=Object.entries(EX).find(([,v])=>v.n.toLowerCase()===n.toLowerCase()); if(hit) return hit[0];
+    const key='c_'+n.toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,30); S.customEx[key]={n:n.slice(0,60),tip:String(tip||'').slice(0,400)}; EX[key]={n:S.customEx[key].n,tip:S.customEx[key].tip,custom:true}; return key; };
+  const snapDay=d=>{ const w=workoutFor(d); return {title:w.title,sub:w.sub||'',items:w.items.map(x=>[...x]),rest:!!w.rest}; };
+  const touched=new Set(); let n=0;
+  // resolve snapshots before mutating, so moves/swaps read the original days
+  const pre={}; chs.forEach(c=>{ [c&&c.from,c&&c.with].forEach(d=>{ if(okD(d)&&!pre[d]) pre[d]=snapDay(d); }); });
+  chs.forEach(c=>{ if(!c||!c.type) return; const d=c.date;
+    const done=()=>{ n++; if(d) touched.add(d); };
+    switch(c.type){
+      case 'rest': if(okD(d)){ S.swaps[d]={custom:{title:'Rest day',sub:c.why||'Recover, stretch on your mat, and hit your water + protein.',items:[['roll','10 min']],rest:true}}; delete S.edits[d]; done(); } break;
+      case 'move': if(okD(d)&&okD(c.from)&&pre[c.from]){ S.swaps[d]={custom:{...pre[c.from],sub:`Moved from ${DOW[parse(c.from).getDay()]} ${fmt(c.from)}. ${pre[c.from].sub}`.trim()}}; delete S.edits[d]; done(); } break;
+      case 'swap_days': if(okD(d)&&okD(c.with)&&pre[c.with]){ const a=pre[d]||snapDay(d); S.swaps[d]={custom:{...pre[c.with]}}; S.swaps[c.with]={custom:{...a}}; delete S.edits[d]; delete S.edits[c.with]; touched.add(c.with); done(); } break;
+      case 'custom_day': if(okD(d)&&Array.isArray(c.items)){ const items=c.items.map(it=>{ const k=exk(it.exercise,it.name,it.tip); return k?[k,String(it.dose||'')]:null; }).filter(Boolean); S.swaps[d]={custom:{title:String(c.title||'Workout').slice(0,60),sub:String(c.sub||'').slice(0,160),items,rest:!items.some(([k])=>k!=='roll')}}; delete S.edits[d]; done(); } break;
+      case 'replace': case 'remove': case 'add': case 'dose': if(okD(d)){ const ex=exk(c.exercise,c.type==='add'?c.name:null,c.tip); if(!ex) break; const o={op:c.type,ex}; if(c.type==='replace'){ o.with=exk(c.with,c.name,c.tip); if(!o.with) break; } if(c.dose) o.dose=String(c.dose); (S.edits[d]=S.edits[d]||[]).push(o); done(); } break;
+      case 'replace_always': { const ex=c.exercise, w=exk(c.with,c.name,c.tip); if(EX[ex]&&w){ S.subs=S.subs.filter(x=>x.ex!==ex); S.subs.push({ex,with:w,since:okD(c.since)?c.since:todayISO(),dose:c.dose||null}); n++; } } break;
+      case 'run': if(okD(d)){ S.swaps[d]='run'; done(); } break;
+      case 'reset': if(okD(d)){ delete S.swaps[d]; delete S.edits[d]; done(); } break;
+    }
+  });
+  if(!n) return null;
+  const days=[...touched].sort().map(d=>{ const w=workoutFor(d); return {d,t:w.title,n:w.items.filter(([k])=>k!=='roll').length}; });
+  const always=(S.subs||[]).filter(x=>!snap.subs.some(y=>y.ex===x.ex&&y.with===x.with)).map(x=>`${EX[x.ex].n} → ${EX[x.with].n} from ${fmt(x.since)}`);
+  return {snap,days,always};
 }
 function undoActions(m){
   const A=m.applied; if(!A||A.undone) return; const d=day(A.date);
@@ -2180,6 +2251,7 @@ function undoActions(m){
   if(A.waterQ) addWater(d,-A.waterQ,A.waterB); if(A.waterRem) d.waterExtra=Math.max(0,(+d.waterExtra||0)-A.waterRem);
   if(A.weight){ S.weights=S.weights.filter(x=>x.date!==A.date); if(A.weight.prev) S.weights.push(A.weight.prev); }
   (A.lifts||[]).forEach(l=>{ if(l.prev) d.lift[l.k]=l.prev; else delete d.lift[l.k]; d.done[l.k]=l.prevDone; });
+  if(A.plan){ S.swaps=A.plan.snap.swaps; S.edits=A.plan.snap.edits; S.subs=A.plan.snap.subs; }
   A.undone=true; save();
 }
 function shrinkDataURL(src,max){ return new Promise(r=>{ const i=new Image(); i.onload=()=>{ const sc=Math.min(1,max/Math.max(i.width,i.height)), c=document.createElement('canvas'); c.width=Math.round(i.width*sc); c.height=Math.round(i.height*sc); c.getContext('2d').drawImage(i,0,0,c.width,c.height); r(c.toDataURL('image/jpeg',0.6)); }; i.onerror=()=>r(null); i.src=src; }); }
