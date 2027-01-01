@@ -495,7 +495,7 @@ nav button.on{color:var(--accent);font-weight:700}
         <label class="ghost" style="display:inline-flex;align-items:center">Import backup<input id="importFile" type="file" accept=".json,application/json" style="display:none"></label>
       </div>
     </div>
-    <div class="hint" style="margin-top:14px">App version 14 · coach can edit your workouts</div>
+    <div class="hint" style="margin-top:14px">App version 14.1 · coach can edit your workouts</div>
     <h2>Install on your phone</h2>
     <div class="card sub" style="line-height:1.5">On iPhone, open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b>. It opens full-screen and works offline.</div>
   </section>
@@ -2293,6 +2293,17 @@ let tt; function toast(m, undo){ const t=$('toast'); t.textContent=m;
   t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show','act'),undo?4500:1800); }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ const rolled=rollToday(); if(document.querySelector('#v-today.on')) renderToday(); else if(rolled && document.querySelector('#v-coach.on')) renderChat(); }});
 window.addEventListener('resize',()=>{ if(document.querySelector('#v-progress.on')) drawChart(); });
+// one-time: make up missed Mon Dec 28 lower body (requested Dec 31)
+if(!S.settings.migMove31){
+  const D28=S.days['2026-12-28']||{}, did=Object.values(D28.done||{}).some(Boolean);
+  const free=['2027-01-01','2027-01-03','2027-01-04','2027-01-06'].every(d=>!(S.swaps||{})[d] && !(S.edits||{})[d]);
+  if(!did && free && todayISO()<='2027-01-01'){
+    const j={plan_changes:[{type:'move',date:'2027-01-01',from:'2026-12-28'},{type:'move',date:'2027-01-03',from:'2027-01-01'},{type:'swap_days',date:'2027-01-04',with:'2027-01-06'}]};
+    const m={role:'assistant',food:[],ts:Date.now(),text:"Moved your week so you don't lose Monday's workout:\n- **Fri:** lower body (glutes + quads), the one you missed\n- **Sat:** longer walk (easy)\n- **Sun:** lower body (glutes + hamstrings)\n- **Mon:** upper body + abs\n- **Wed:** lower body (glutes + quads)\nToday stays a rest day. There's always a day between lower-body days. Tap Undo if you'd rather keep the old plan."};
+    applyActions(m,j,todayISO()); S.chat=(S.chat||[]); S.chat.push(m); S.chatFrom='today';
+  }
+  S.settings.migMove31=true; save();
+}
 renderToday();
 if('serviceWorker' in navigator && location.protocol!=='file:'){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{ r.update(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) r.update(); }); });
